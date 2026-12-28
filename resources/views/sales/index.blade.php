@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Sales Invoices - Webotapp Mobile Shop ERP')
+@section('title', 'Sales Invoices - Padhi Cell Point ERP')
 
 @section('content')
 <div class="space-y-3">

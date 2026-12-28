@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', "Purchase {$purchase->purchase_number} - Webotapp Mobile Shop ERP")
+@section('title', "Purchase {$purchase->purchase_number} - Padhi Cell Point ERP")
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-4">

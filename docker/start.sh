@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd /var/www/html
+
+PORT_VALUE="${PORT:-10000}"
+
+# Configure Apache to listen on Render's dynamic $PORT
+sed -i "s/^Listen .*/Listen ${PORT_VALUE}/" /etc/apache2/ports.conf
+sed -i "s/<VirtualHost \*:[0-9]*>/<VirtualHost *:${PORT_VALUE}>/" /etc/apache2/sites-available/000-default.conf
+
+# Ensure runtime directories exist
+mkdir -p \
+    storage/framework/cache/data \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/logs \
+    bootstrap/cache \
+    database
+
+# Default SQLite database path when DB_CONNECTION=sqlite
+if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
+    SQLITE_PATH="${DB_DATABASE:-/var/www/html/database/database.sqlite}"
+    mkdir -p "$(dirname "${SQLITE_PATH}")"
+    touch "${SQLITE_PATH}"
+    export DB_DATABASE="${SQLITE_PATH}"
+fi
+
+# Generate APP_KEY at runtime if Render env did not inject one
+if [ -z "${APP_KEY:-}" ]; then
+    export APP_KEY="$(php artisan key:generate --show)"
+fi
+
+# Discover packages and clear old caches before running migrations and checking DB
+php artisan package:discover --ansi
+php artisan config:clear || true
+php artisan route:clear || true
+php artisan view:clear || true
+
+# Run schema migrations safely on every boot
+php artisan migrate --force
+
+# Auto-seed initial products, brands, branches, repairs, and admin users on empty DB
+TENANT_COUNT=$(php -r '
+    require "vendor/autoload.php";
+    $app = require "bootstrap/app.php";
+    $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+    echo App\Models\Tenant::withoutGlobalScope("tenant")->count();
+')
+
+if [ "${TENANT_COUNT:-0}" = "0" ]; then
+    php artisan db:seed --force
+fi
+
+# Cache config, routes, and views for fast production responses
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+
+chown -R www-data:www-data storage bootstrap/cache database
+
+exec apache2-foreground

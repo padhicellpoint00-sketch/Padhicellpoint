@@ -50,6 +50,11 @@ class Product extends Model
         return $this->hasMany(ImeiRecord::class);
     }
 
+    public function reviews()
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
     public function isSerialized(): bool
     {
         return $this->type === 'serialized';

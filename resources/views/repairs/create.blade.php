@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'New Repair Job Card - Webotapp Mobile Shop ERP')
+@section('title', 'New Repair Job Card - Padhi Cell Point ERP')
 
 @section('content')
 <div class="max-w-3xl mx-auto space-y-4" x-data="repairCreateComponent()">

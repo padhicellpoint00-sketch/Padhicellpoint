@@ -120,7 +120,7 @@ class DashboardController extends Controller
             ->leftJoin('brands', 'products.brand_id', '=', 'brands.id')
             ->where('sales.tenant_id', $tenantId)
             ->when($branchId, fn($q) => $q->where('sales.branch_id', $branchId))
-            ->select(DB::raw('COALESCE(brands.name, "Generic") as brand_name'), DB::raw('SUM(sale_items.total_amount) as total'))
+            ->select(DB::raw("COALESCE(brands.name, 'Generic') as brand_name"), DB::raw('SUM(sale_items.total_amount) as total'))
             ->groupBy('brands.name')
             ->pluck('total', 'brand_name')
             ->toArray();

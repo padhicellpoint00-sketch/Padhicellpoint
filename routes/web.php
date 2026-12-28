@@ -30,9 +30,27 @@ Route::get('/', function () {
 });
 
 Route::get('/shop', [StorefrontController::class, 'index'])->name('shop.index');
-Route::get('/shop/{id}', [StorefrontController::class, 'show'])->name('shop.show');
+Route::get('/shop/search-suggestions', [StorefrontController::class, 'searchSuggestions'])->name('shop.suggestions');
+Route::get('/shop/cart', [StorefrontController::class, 'cart'])->name('shop.cart');
+Route::post('/shop/cart/add', [StorefrontController::class, 'addToCart'])->name('shop.cart.add');
+Route::post('/shop/cart/add-bundle', [StorefrontController::class, 'addBundleToCart'])->name('shop.cart.add-bundle');
+Route::post('/shop/cart/update', [StorefrontController::class, 'updateCart'])->name('shop.cart.update');
+Route::post('/shop/cart/remove', [StorefrontController::class, 'removeFromCart'])->name('shop.cart.remove');
+Route::get('/shop/wishlist', [StorefrontController::class, 'wishlist'])->name('shop.wishlist');
+Route::post('/shop/wishlist/toggle', [StorefrontController::class, 'toggleWishlist'])->name('shop.wishlist.toggle');
+Route::get('/shop/checkout', [StorefrontController::class, 'checkout'])->name('shop.checkout');
+Route::post('/shop/checkout', [StorefrontController::class, 'placeOrder'])->name('shop.checkout.store');
+Route::get('/shop/orders', [StorefrontController::class, 'orders'])->name('shop.orders');
+Route::get('/shop/used-phones', [StorefrontController::class, 'usedPhones'])->name('shop.used');
+Route::get('/shop/sell', [StorefrontController::class, 'showSellForm'])->name('shop.sell');
+Route::post('/shop/sell', [StorefrontController::class, 'submitSellRequest'])->name('shop.sell.store');
+Route::get('/shop/repair', [StorefrontController::class, 'showRepairForm'])->name('shop.repair');
+Route::post('/shop/repair', [StorefrontController::class, 'submitRepairRequest'])->name('shop.repair.store');
+Route::get('/shop/repair/track', [StorefrontController::class, 'trackRepair'])->name('shop.repair.track');
+Route::post('/shop/{id}/reviews', [StorefrontController::class, 'storeReview'])->whereNumber('id')->name('shop.reviews.store');
+Route::get('/shop/{id}', [StorefrontController::class, 'show'])->whereNumber('id')->name('shop.show');
 Route::get('/store', [StorefrontController::class, 'index'])->name('storefront.index');
-Route::get('/store/{id}', [StorefrontController::class, 'show'])->name('storefront.show');
+Route::get('/store/{id}', [StorefrontController::class, 'show'])->whereNumber('id')->name('storefront.show');
 
 // Authentication
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

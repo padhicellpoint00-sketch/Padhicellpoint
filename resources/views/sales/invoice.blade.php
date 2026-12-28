@@ -58,7 +58,7 @@
         <table>
             <tr>
                 <td style="width: 55%; vertical-align: top;" class="p-2">
-                    <div class="font-bold uppercase" style="font-size: 13px; color: #0f172a;">{{ $company->legal_name ?? $company->name ?? 'Webotapp Retail India Pvt Ltd' }}</div>
+                    <div class="font-bold uppercase" style="font-size: 13px; color: #0f172a;">{{ $company->legal_name ?? $company->name ?? 'Padhi Cell Point' }}</div>
                     <div style="color: #475569;">{{ $sale->branch?->address }}</div>
                     <div style="color: #475569;">{{ $sale->branch?->city }}, {{ $sale->branch?->state }} - {{ $sale->branch?->pincode }}</div>
                     <div style="margin-top: 4px;"><strong>GSTIN:</strong> {{ $company->gstin ?? '27AABCU9603R1ZM' }} | <strong>PAN:</strong> {{ $company->pan ?? 'AABCU9603R' }}</div>
@@ -188,7 +188,7 @@
                     4. Disputes subject to Mumbai jurisdiction only.
                 </td>
                 <td style="width: 35%; text-align: center; vertical-align: bottom; height: 75px;" class="p-2">
-                    <div style="font-size: 9px; margin-bottom: 35px;">For {{ $company->legal_name ?? 'Webotapp Retail India Pvt Ltd' }}</div>
+                    <div style="font-size: 9px; margin-bottom: 35px;">For {{ $company->legal_name ?? 'Padhi Cell Point' }}</div>
                     <div class="font-bold" style="border-top: 1px solid #000; padding-top: 2px; font-size: 10px;">Authorized Signatory</div>
                 </td>
             </tr>

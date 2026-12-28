@@ -97,9 +97,9 @@ class DatabaseSeeder extends Seeder
 
         // 3. Demo Tenant
         $tenant = Tenant::create([
-            'name' => 'Webotapp Flagship Mobile Care & Retail',
-            'slug' => 'webotapp-flagship',
-            'domain' => 'flagship.mobileshop.test',
+            'name' => 'Padhi Cell Point',
+            'slug' => 'padhi-cell-point',
+            'domain' => 'padhicellpoint.mobileshop.test',
             'plan_id' => $planBiz->id,
             'status' => 'active',
             'trial_ends_at' => null,
@@ -109,8 +109,8 @@ class DatabaseSeeder extends Seeder
         // Company
         $company = Company::withoutGlobalScope('tenant')->create([
             'tenant_id' => $tenant->id,
-            'name' => 'Webotapp Mobiles & Electronics',
-            'legal_name' => 'Webotapp Retail India Pvt Ltd',
+            'name' => 'Padhi Cell Point',
+            'legal_name' => 'Padhi Cell Point',
             'gstin' => '27AABCU9603R1ZM',
             'pan' => 'AABCU9603R',
             'email' => 'contact@webotappmobiles.com',

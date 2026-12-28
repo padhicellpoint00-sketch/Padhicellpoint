@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign In - Webotapp Mobile Shop ERP</title>
+    <title>Sign In - Padhi Cell Point ERP</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>body { font-family: 'Inter', system-ui, sans-serif; }</style>
@@ -18,9 +18,9 @@
     }">
         <div class="text-center mb-6">
             <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-600 font-bold text-white text-2xl shadow-lg mb-2">
-                W
+                P
             </div>
-            <h1 class="text-xl font-bold tracking-tight text-white">Webotapp Mobile Shop ERP</h1>
+            <h1 class="text-xl font-bold tracking-tight text-white">Padhi Cell Point ERP</h1>
             <p class="text-xs text-slate-400 mt-1">Multi-tenant Cloud Management Suite for Mobile Retailers</p>
         </div>
 
