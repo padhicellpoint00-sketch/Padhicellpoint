@@ -18,6 +18,16 @@ mkdir -p \
     bootstrap/cache \
     database
 
+# Map DATABASE_URL to Laravel's DB_URL if provided by hosting environment
+if [ -z "${DB_URL:-}" ] && [ -n "${DATABASE_URL:-}" ]; then
+    export DB_URL="${DATABASE_URL}"
+fi
+
+# Auto-detect PostgreSQL when DB_URL is a postgres connection string
+if [[ "${DB_URL:-}" == postgres* ]]; then
+    export DB_CONNECTION="pgsql"
+fi
+
 # Default SQLite database path when DB_CONNECTION=sqlite
 if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
     SQLITE_PATH="${DB_DATABASE:-/var/www/html/database/database.sqlite}"
@@ -37,8 +47,18 @@ php artisan config:clear || true
 php artisan route:clear || true
 php artisan view:clear || true
 
-# Run schema migrations safely on every boot
-php artisan migrate --force
+# Wait for managed database readiness (handles Postgres cold-provision race) and migrate
+for attempt in $(seq 1 15); do
+    if php artisan migrate --force; then
+        break
+    fi
+    if [ "${attempt}" -eq 15 ]; then
+        echo "Database migration failed after 15 attempts." >&2
+        exit 1
+    fi
+    echo "Waiting for database connection (attempt ${attempt}/15)..."
+    sleep 2
+done
 
 # Auto-seed initial products, brands, branches, repairs, and admin users on empty DB
 TENANT_COUNT=$(php -r '
