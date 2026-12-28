@@ -63,10 +63,26 @@ if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
     export DB_DATABASE="${SQLITE_PATH}"
 fi
 
-# Generate APP_KEY at runtime if Render env did not inject one
-if [ -z "${APP_KEY:-}" ]; then
-    export APP_KEY="$(php artisan key:generate --show)"
-fi
+# Ensure APP_KEY is a valid 32-byte AES-256-CBC key (handles Render generateValue: true keys lacking base64: prefix)
+APP_KEY="$(php -r '
+    $k = trim((string) getenv("APP_KEY"));
+    if ($k === "") {
+        echo "base64:" . base64_encode(random_bytes(32));
+        exit(0);
+    }
+    if (str_starts_with($k, "base64:")) {
+        $raw = base64_decode(substr($k, 7), true);
+        if ($raw !== false && strlen($raw) === 32) {
+            echo $k;
+            exit(0);
+        }
+    } elseif (strlen($k) === 32) {
+        echo $k;
+        exit(0);
+    }
+    echo "base64:" . base64_encode(hash("sha256", $k, true));
+')"
+export APP_KEY
 
 # Discover packages and clear old caches before running migrations and checking DB
 php artisan package:discover --ansi
