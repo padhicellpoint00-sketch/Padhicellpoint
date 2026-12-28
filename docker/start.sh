@@ -18,21 +18,38 @@ mkdir -p \
     bootstrap/cache \
     database
 
-# Map DATABASE_URL to Laravel's DB_URL if provided by hosting environment
-if [ -z "${DB_URL:-}" ] && [ -n "${DATABASE_URL:-}" ]; then
-    export DB_URL="${DATABASE_URL}"
+# Normalize database env vars if hosting user placed postgres URI in DATABASE_URL, DB_DATABASE, or DB_CONNECTION
+DB_URL="$(printf '%s' "${DB_URL:-}" | tr -d '[:space:]')"
+DATABASE_URL="$(printf '%s' "${DATABASE_URL:-}" | tr -d '[:space:]')"
+DB_DATABASE_TRIMMED="$(printf '%s' "${DB_DATABASE:-}" | tr -d '[:space:]')"
+DB_CONNECTION_TRIMMED="$(printf '%s' "${DB_CONNECTION:-}" | tr -d '[:space:]')"
+
+if [ -z "${DB_URL}" ] && [ -n "${DATABASE_URL}" ]; then
+    DB_URL="${DATABASE_URL}"
 fi
+if [ -z "${DB_URL}" ] && [[ "${DB_DATABASE_TRIMMED}" == postgres* ]]; then
+    DB_URL="${DB_DATABASE_TRIMMED}"
+    unset DB_DATABASE
+fi
+if [[ "${DB_CONNECTION_TRIMMED}" == postgres* ]]; then
+    if [ -z "${DB_URL}" ]; then
+        DB_URL="${DB_CONNECTION_TRIMMED}"
+    fi
+    export DB_CONNECTION="pgsql"
+fi
+export DB_URL
 
 # Auto-detect PostgreSQL when DB_URL is a postgres connection string
-if [[ "${DB_URL:-}" == postgres* ]]; then
+if [[ "${DB_URL}" == postgres* ]]; then
     export DB_CONNECTION="pgsql"
+    unset DB_DATABASE
     if [[ "${DB_URL}" == *"supabase."* ]] && [ -z "${DB_SSLMODE:-}" ]; then
         export DB_SSLMODE="require"
     fi
 fi
 
 # Fail fast with clear guidance if pgsql is configured without DB_URL
-if [ "${DB_CONNECTION:-sqlite}" = "pgsql" ] && [ -z "${DB_URL:-}" ] && [ -z "${DB_HOST:-}" ]; then
+if [ "${DB_CONNECTION:-sqlite}" = "pgsql" ] && [ -z "${DB_URL}" ] && [ -z "${DB_HOST:-}" ]; then
     echo "ERROR: DB_CONNECTION=pgsql is set, but DB_URL (Supabase Session Pooler URL) is empty." >&2
     echo "Set DB_URL in Render Dashboard -> Environment to your Supabase Session pooler URI (port 5432)." >&2
     exit 1
