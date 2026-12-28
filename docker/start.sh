@@ -26,6 +26,16 @@ fi
 # Auto-detect PostgreSQL when DB_URL is a postgres connection string
 if [[ "${DB_URL:-}" == postgres* ]]; then
     export DB_CONNECTION="pgsql"
+    if [[ "${DB_URL}" == *"supabase."* ]] && [ -z "${DB_SSLMODE:-}" ]; then
+        export DB_SSLMODE="require"
+    fi
+fi
+
+# Fail fast with clear guidance if pgsql is configured without DB_URL
+if [ "${DB_CONNECTION:-sqlite}" = "pgsql" ] && [ -z "${DB_URL:-}" ] && [ -z "${DB_HOST:-}" ]; then
+    echo "ERROR: DB_CONNECTION=pgsql is set, but DB_URL (Supabase Session Pooler URL) is empty." >&2
+    echo "Set DB_URL in Render Dashboard -> Environment to your Supabase Session pooler URI (port 5432)." >&2
+    exit 1
 fi
 
 # Default SQLite database path when DB_CONNECTION=sqlite
