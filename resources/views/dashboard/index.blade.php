@@ -28,6 +28,34 @@
         </div>
     </div>
 
+    <!-- Pending Online Store Approvals -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <a href="{{ route('orders.index', ['status' => 'pending']) }}" class="bg-amber-50 hover:bg-amber-100/80 border border-amber-200 rounded p-3 flex items-center justify-between transition">
+            <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Online Store Orders</div>
+                <div class="text-lg font-extrabold text-amber-950">{{ $pendingOnlineOrdersCount ?? 0 }} Pending Approval</div>
+                <div class="text-[11px] text-amber-700">Tap to approve &amp; create invoice &rarr;</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-500 text-white font-bold text-xs">Orders</span>
+        </a>
+        <a href="{{ route('exchange.index', ['tab' => 'evaluations']) }}" class="bg-indigo-50 hover:bg-indigo-100/80 border border-indigo-200 rounded p-3 flex items-center justify-between transition">
+            <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-800">Sell Old Phone Requests</div>
+                <div class="text-lg font-extrabold text-indigo-950">{{ $pendingSellRequestsCount ?? 0 }} Pending Review</div>
+                <div class="text-[11px] text-indigo-700">Tap to evaluate &amp; approve &rarr;</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-600 text-white font-bold text-xs">Exchange</span>
+        </a>
+        <a href="{{ route('repairs.index') }}" class="bg-rose-50 hover:bg-rose-100/80 border border-rose-200 rounded p-3 flex items-center justify-between transition">
+            <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-rose-800">Online &amp; Store Repairs</div>
+                <div class="text-lg font-extrabold text-rose-950">{{ $pendingRepairsCount }} Active Jobs</div>
+                <div class="text-[11px] text-rose-700">Tap to assign &amp; update status &rarr;</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-rose-600 text-white font-bold text-xs">Repairs</span>
+        </a>
+    </div>
+
     <!-- Financial KPI Summary Cards (Compact 4-column Grid) -->
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
         <div class="bg-white rounded border border-slate-200 p-2.5 shadow-sm">

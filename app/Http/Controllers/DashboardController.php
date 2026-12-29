@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Branch;
 use App\Models\Customer;
+use App\Models\ExchangeTransaction;
 use App\Models\Expense;
+use App\Models\OnlineOrder;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\RepairJob;
@@ -90,6 +92,9 @@ class DashboardController extends Controller
             ->whereIn('status', ['received', 'under_inspection', 'parts_required', 'under_repair', 'testing'])
             ->count();
 
+        $pendingOnlineOrdersCount = OnlineOrder::where('status', 'pending')->count();
+        $pendingSellRequestsCount = ExchangeTransaction::where('status', 'pending')->count();
+
         $expiringWarrantiesCount = $totalActiveProducts;
 
         // 5. Chart Data: Daily Sales for past 7 days
@@ -144,6 +149,8 @@ class DashboardController extends Controller
             'accessoriesInStock',
             'lowStockProducts',
             'pendingRepairsCount',
+            'pendingOnlineOrdersCount',
+            'pendingSellRequestsCount',
             'totalActiveProducts',
             'expiringWarrantiesCount',
             'dailySales',

@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\Customer;
 use App\Models\ExchangeTransaction;
 use App\Models\UsedDevice;
+use App\Services\StorefrontCatalogService;
 use Illuminate\Http\Request;
 
 class ExchangeController extends Controller
@@ -114,6 +115,55 @@ class ExchangeController extends Controller
         ]);
 
         $device->update($validated);
+        StorefrontCatalogService::bustCache();
         return back()->with('success', 'Used device status updated.');
+    }
+
+    public function approve(Request $request, int $id)
+    {
+        $exchange = ExchangeTransaction::findOrFail($id);
+        $validated = $request->validate([
+            'approved_value' => 'required|numeric|min:0',
+            'expected_selling_price' => 'required|numeric|min:0',
+            'grading' => 'required|in:A_flawless,B_good,C_fair,defective',
+        ]);
+
+        $exchange->update([
+            'approved_value' => $validated['approved_value'],
+            'evaluated_by' => auth()->id(),
+            'status' => 'approved',
+        ]);
+
+        UsedDevice::firstOrCreate(
+            ['exchange_id' => $exchange->id],
+            [
+                'tenant_id' => $exchange->tenant_id,
+                'branch_id' => $exchange->branch_id,
+                'brand' => $exchange->old_brand,
+                'model' => $exchange->old_model,
+                'imei1' => $exchange->imei1 ?: ('TRADE-' . $exchange->id),
+                'imei2' => $exchange->imei2,
+                'grading' => $validated['grading'],
+                'purchase_cost' => $validated['approved_value'],
+                'expected_selling_price' => $validated['expected_selling_price'],
+                'status' => 'in_stock',
+                'notes' => $exchange->notes,
+            ]
+        );
+
+        StorefrontCatalogService::bustCache();
+
+        return back()->with('success', "Sell request #EX-{$exchange->id} approved and added to Pre-Owned Inventory!");
+    }
+
+    public function reject(int $id)
+    {
+        $exchange = ExchangeTransaction::findOrFail($id);
+        $exchange->update([
+            'status' => 'rejected',
+            'evaluated_by' => auth()->id(),
+        ]);
+
+        return back()->with('success', "Sell request #EX-{$exchange->id} rejected.");
     }
 }

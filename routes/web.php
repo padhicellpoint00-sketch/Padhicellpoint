@@ -8,6 +8,7 @@ use App\Http\Controllers\ExchangeController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ImeiController;
 use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\OnlineOrderController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PurchaseController;
@@ -74,6 +75,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/sales/{id}/return', [SaleController::class, 'createReturn'])->name('sales.return');
     Route::post('/sales/{id}/return', [SaleController::class, 'processReturn'])->name('sales.return.post');
 
+    // Online Store Orders (Admin Approval)
+    Route::get('/orders', [OnlineOrderController::class, 'index'])->name('orders.index');
+    Route::post('/orders/{id}/approve', [OnlineOrderController::class, 'approve'])->name('orders.approve');
+    Route::post('/orders/{id}/reject', [OnlineOrderController::class, 'reject'])->name('orders.reject');
+
     // Products & Catalog
     Route::resource('products', ProductController::class);
 
@@ -101,6 +107,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/exchange', [ExchangeController::class, 'index'])->name('exchange.index');
     Route::get('/exchange/create', [ExchangeController::class, 'create'])->name('exchange.create');
     Route::post('/exchange', [ExchangeController::class, 'store'])->name('exchange.store');
+    Route::post('/exchange/{id}/approve', [ExchangeController::class, 'approve'])->name('exchange.approve');
+    Route::post('/exchange/{id}/reject', [ExchangeController::class, 'reject'])->name('exchange.reject');
     Route::post('/exchange/used-device/{id}', [ExchangeController::class, 'updateUsedDevice'])->name('exchange.used-device.update');
 
     // Repairs & Service Center

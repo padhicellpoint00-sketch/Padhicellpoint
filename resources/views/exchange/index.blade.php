@@ -3,7 +3,11 @@
 @section('title', 'Mobile Exchange & Used Phones - Padhi Cell Point ERP')
 
 @section('content')
-<div class="space-y-4" x-data="{ tab: 'used_inventory', statusModal: false, selectedDevice: null }">
+@php
+    $pendingSellCount = $exchanges->where('status', 'pending')->count();
+    $defaultTab = (request('tab') === 'evaluations' || $pendingSellCount > 0) ? 'evaluations' : 'used_inventory';
+@endphp
+<div class="space-y-4" x-data="{ tab: '{{ $defaultTab }}', statusModal: false, selectedDevice: null, approveModal: false, selectedExchange: null }">
     <!-- Header -->
     <div class="flex items-center justify-between pb-2 border-b border-slate-200">
         <div>
@@ -111,7 +115,7 @@
                             <th>Screen / Battery / Body</th>
                             <th>Approved Value</th>
                             <th>Status</th>
-                            <th>Evaluator</th>
+                            <th class="text-right">Approval Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -124,6 +128,9 @@
                                 </td>
                                 <td>
                                     <div class="font-bold text-slate-900">{{ $ex->old_brand }} {{ $ex->old_model }}</div>
+                                    @if($ex->estimated_value > 0)
+                                        <div class="text-[10px] text-slate-400">Est: ₹{{ number_format($ex->estimated_value, 0) }}</div>
+                                    @endif
                                 </td>
                                 <td>
                                     <div class="text-[10px] text-slate-600">Screen: {{ $ex->condition_screen }}</div>
@@ -132,12 +139,28 @@
                                 <td class="font-bold text-emerald-600">₹{{ number_format($ex->approved_value, 2) }}</td>
                                 <td>
                                     <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase
+                                        {{ $ex->status === 'pending' ? 'bg-amber-100 text-amber-800' : '' }}
                                         {{ $ex->status === 'approved' ? 'bg-indigo-100 text-indigo-700' : '' }}
-                                        {{ $ex->status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700' }}">
+                                        {{ $ex->status === 'rejected' ? 'bg-rose-100 text-rose-700' : '' }}
+                                        {{ $ex->status === 'completed' ? 'bg-emerald-100 text-emerald-700' : '' }}">
                                         {{ $ex->status }}
                                     </span>
                                 </td>
-                                <td>{{ $ex->evaluator?->name }}</td>
+                                <td class="text-right whitespace-nowrap space-x-1">
+                                    @if($ex->status === 'pending')
+                                        <button type="button" @click="selectedExchange = {{ $ex }}; approveModal = true" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">
+                                            Approve
+                                        </button>
+                                        <form method="POST" action="{{ route('exchange.reject', $ex->id) }}" class="inline">
+                                            @csrf
+                                            <button type="submit" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold">
+                                                Reject
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="text-slate-400">{{ $ex->evaluator?->name ?? 'Reviewed' }}</span>
+                                    @endif
+                                </td>
                             </tr>
                         @empty
                             <tr>
@@ -197,6 +220,50 @@
                 <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
                     <button type="button" @click="statusModal = false" class="px-3 py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">Cancel</button>
                     <button type="submit" class="px-4 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-bold">Save Updates</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Approve Customer Online Sell Request -->
+    <div x-show="approveModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-4 border border-slate-200 text-xs space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <h3 class="font-bold text-slate-900 text-sm">Approve Customer Sell Request</h3>
+                <button @click="approveModal = false" class="text-slate-400 hover:text-slate-600 text-base">&times;</button>
+            </div>
+
+            <form :action="'{{ url('exchange') }}/' + (selectedExchange ? selectedExchange.id : '') + '/approve'" method="POST" class="space-y-3">
+                @csrf
+                <div class="bg-slate-50 p-2.5 rounded border border-slate-200">
+                    <div class="font-bold text-slate-900" x-text="selectedExchange ? selectedExchange.old_brand + ' ' + selectedExchange.old_model : ''"></div>
+                    <div class="text-[11px] text-slate-500 mt-0.5" x-text="selectedExchange ? 'Estimated: ₹' + Number(selectedExchange.estimated_value || 0).toLocaleString('en-IN') : ''"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Approved Buyback Price (₹) *</label>
+                        <input type="number" step="1" name="approved_value" required :value="selectedExchange ? Math.round(selectedExchange.estimated_value || 0) : 0" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 text-xs">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Resale Selling Price (₹) *</label>
+                        <input type="number" step="1" name="expected_selling_price" required :value="selectedExchange ? Math.round((selectedExchange.estimated_value || 0) * 1.2) : 0" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 text-xs">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Condition Grade *</label>
+                    <select name="grading" required class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 text-xs">
+                        <option value="A_flawless">Grade A (Like New)</option>
+                        <option value="B_good" selected>Grade B (Very Good)</option>
+                        <option value="C_fair">Grade C (Fair)</option>
+                        <option value="defective">Defective / For Parts</option>
+                    </select>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" @click="approveModal = false" class="px-3 py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">Cancel</button>
+                    <button type="submit" class="px-4 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Approve &amp; Add to Resale Stock</button>
                 </div>
             </form>
         </div>

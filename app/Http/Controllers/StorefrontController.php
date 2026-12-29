@@ -7,6 +7,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\ExchangeTransaction;
+use App\Models\OnlineOrder;
 use App\Models\Product;
 use App\Models\ProductReview;
 use App\Models\RepairJob;
@@ -531,9 +532,27 @@ class StorefrontController extends Controller
             'payment_method' => ['required', 'in:cod,upi,store_pickup'],
         ]);
 
+        $branchId = Branch::withoutGlobalScope('tenant')
+            ->where('tenant_id', $tenant->id)
+            ->where('is_active', true)
+            ->orderByDesc('is_main')
+            ->value('id');
+
+        $customer = Customer::withoutGlobalScope('tenant')->firstOrCreate(
+            ['tenant_id' => $tenant->id, 'phone' => $data['customer_phone']],
+            [
+                'name' => $data['customer_name'],
+                'address' => $data['address'],
+                'city' => $data['city'],
+                'pincode' => $data['pincode'],
+                'customer_type' => 'retail',
+            ]
+        );
+
         $orderNumber = 'ORD-' . now()->format('Ymd') . '-' . strtoupper(substr(md5(uniqid('', true)), 0, 5));
         $itemsPayload = collect($cartSummary['items'])->map(fn($item) => [
             'product_id' => $item['product']->id,
+            'variant_id' => $item['variant']?->id,
             'name' => $item['product']->name,
             'variant' => $item['variant']?->name,
             'quantity' => $item['quantity'],
@@ -542,14 +561,31 @@ class StorefrontController extends Controller
             'image' => $item['image'],
         ])->all();
 
+        $onlineOrder = OnlineOrder::create([
+            'tenant_id' => $tenant->id,
+            'branch_id' => $branchId,
+            'customer_id' => $customer->id,
+            'order_number' => $orderNumber,
+            'customer_name' => $data['customer_name'],
+            'customer_phone' => $data['customer_phone'],
+            'address' => $data['address'],
+            'city' => $data['city'],
+            'pincode' => $data['pincode'],
+            'payment_method' => $data['payment_method'],
+            'items' => $itemsPayload,
+            'subtotal' => $cartSummary['subtotal'],
+            'savings' => $cartSummary['savings'],
+            'status' => 'pending',
+        ]);
+
         $order = [
             'order_number' => $orderNumber,
-            'placed_at' => now()->format('d M Y, h:i A'),
+            'placed_at' => $onlineOrder->created_at?->format('d M Y, h:i A') ?? now()->format('d M Y, h:i A'),
             'customer' => $data,
             'items' => $itemsPayload,
             'subtotal' => $cartSummary['subtotal'],
             'savings' => $cartSummary['savings'],
-            'status' => 'Order Confirmed (Pending Store Verification)',
+            'status' => $onlineOrder->statusLabel(),
         ];
 
         $orders = collect(session('storefront_orders', []))->prepend($order)->take(10)->all();
@@ -558,7 +594,7 @@ class StorefrontController extends Controller
             'storefront_cart' => [],
         ]);
 
-        return redirect()->route('shop.orders')->with('success', "Order {$orderNumber} placed successfully!");
+        return redirect()->route('shop.orders')->with('success', "Order {$orderNumber} sent to Padhi Cell Point Admin for approval!");
     }
 
     public function orders()
@@ -573,7 +609,28 @@ class StorefrontController extends Controller
         $categories = $meta['categories'];
         $cartSummary = $this->catalog->hydrateCart(session('storefront_cart', []), $tenant->id);
         $wishlistIds = session('storefront_wishlist', []);
-        $orders = session('storefront_orders', []);
+
+        $sessionOrders = collect(session('storefront_orders', []));
+        $orderNumbers = $sessionOrders->pluck('order_number')->filter()->values()->all();
+        $dbOrders = $orderNumbers
+            ? OnlineOrder::withoutGlobalScope('tenant')
+                ->where('tenant_id', $tenant->id)
+                ->whereIn('order_number', $orderNumbers)
+                ->with('sale')
+                ->get()
+                ->keyBy('order_number')
+            : collect();
+
+        $orders = $sessionOrders->map(function (array $entry) use ($dbOrders) {
+            $dbOrder = $dbOrders->get($entry['order_number'] ?? '');
+            if ($dbOrder) {
+                $entry['status'] = $dbOrder->sale
+                    ? "Approved & Billed (Invoice {$dbOrder->sale->invoice_number})"
+                    : $dbOrder->statusLabel();
+            }
+            return $entry;
+        })->all();
+
         $waPhone = $this->catalog->whatsappNumber($company);
         $catalog = $this->catalog;
 

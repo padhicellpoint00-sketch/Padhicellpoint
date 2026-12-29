@@ -17,6 +17,11 @@ use Illuminate\Support\Facades\Cache;
 
 class StorefrontCatalogService
 {
+    private ?int $requestVersion = null;
+    private ?array $requestMeta = null;
+    private array $requestProducts = [];
+    private array $requestUsed = [];
+
     public static function cacheVersion(): int
     {
         return (int) Cache::get('storefront:v', 1);
@@ -26,6 +31,11 @@ class StorefrontCatalogService
     {
         $v = (int) Cache::get('storefront:v', 1);
         Cache::forever('storefront:v', $v + 1);
+    }
+
+    private function currentVersion(): int
+    {
+        return $this->requestVersion ??= self::cacheVersion();
     }
     /**
      * Resolve multiple studio product image angles for a given product.
@@ -144,9 +154,9 @@ class StorefrontCatalogService
 
     public function whatsappNumber(?Company $company): string
     {
-        $raw = preg_replace('/[^0-9]/', '', $company->phone ?? '9820154321');
+        $raw = preg_replace('/[^0-9]/', '', $company->phone ?? '9827375875');
         if ($raw === '') {
-            $raw = '9820154321';
+            $raw = '9827375875';
         }
 
         return str_starts_with($raw, '91') ? $raw : '91' . $raw;
@@ -267,7 +277,11 @@ class StorefrontCatalogService
      */
     public function cachedMeta(): ?array
     {
-        $v = self::cacheVersion();
+        if ($this->requestMeta !== null) {
+            return $this->requestMeta;
+        }
+
+        $v = $this->currentVersion();
 
         $payload = Cache::remember("storefront:v{$v}:meta_raw", 600, function () {
             $tenant = Tenant::with('company')->first();
@@ -308,7 +322,7 @@ class StorefrontCatalogService
         $tenant = $this->rebuild(Tenant::class, $payload['tenant']);
         $tenant->setRelation('company', $company);
 
-        return [
+        return $this->requestMeta = [
             'tenant' => $tenant,
             'company' => $company,
             'categories' => new EloquentCollection(array_map(fn($a) => $this->rebuild(Category::class, $a), $payload['categories'])),
@@ -322,7 +336,11 @@ class StorefrontCatalogService
      */
     public function cachedActiveProducts(int $tenantId): EloquentCollection
     {
-        $v = self::cacheVersion();
+        if (isset($this->requestProducts[$tenantId])) {
+            return $this->requestProducts[$tenantId];
+        }
+
+        $v = $this->currentVersion();
 
         $rows = Cache::remember("storefront:v{$v}:products_raw:{$tenantId}", 600, function () use ($tenantId) {
             return Product::withoutGlobalScope('tenant')
@@ -348,7 +366,7 @@ class StorefrontCatalogService
                 ->all();
         });
 
-        return new EloquentCollection(array_map(function (array $row) {
+        return $this->requestProducts[$tenantId] = new EloquentCollection(array_map(function (array $row) {
             $product = $this->rebuild(Product::class, $row['attrs']);
             $product->setRelation('brand', $row['brand'] ? $this->rebuild(Brand::class, $row['brand']) : null);
             $product->setRelation('category', $row['category'] ? $this->rebuild(Category::class, $row['category']) : null);
@@ -368,7 +386,11 @@ class StorefrontCatalogService
      */
     public function cachedUsedDevices(int $tenantId): EloquentCollection
     {
-        $v = self::cacheVersion();
+        if (isset($this->requestUsed[$tenantId])) {
+            return $this->requestUsed[$tenantId];
+        }
+
+        $v = $this->currentVersion();
 
         $rows = Cache::remember("storefront:v{$v}:used_raw:{$tenantId}", 600, function () use ($tenantId) {
             return UsedDevice::withoutGlobalScope('tenant')
@@ -384,7 +406,7 @@ class StorefrontCatalogService
                 ->all();
         });
 
-        return new EloquentCollection(array_map(function (array $row) {
+        return $this->requestUsed[$tenantId] = new EloquentCollection(array_map(function (array $row) {
             $used = $this->rebuild(UsedDevice::class, $row['attrs']);
             $used->setRelation('branch', $row['branch'] ? $this->rebuild(Branch::class, $row['branch']) : null);
             return $used;

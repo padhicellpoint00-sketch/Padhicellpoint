@@ -63,6 +63,14 @@ if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
     export DB_DATABASE="${SQLITE_PATH}"
 fi
 
+# Force fast local file cache & file sessions when running single-container Render/Docker (eliminates remote Postgres round-trips)
+if [ -z "${CACHE_STORE:-}" ] || [ "${CACHE_STORE}" = "database" ]; then
+    export CACHE_STORE="file"
+fi
+if [ -z "${SESSION_DRIVER:-}" ] || [ "${SESSION_DRIVER}" = "database" ]; then
+    export SESSION_DRIVER="file"
+fi
+
 # Ensure APP_KEY is a valid 32-byte AES-256-CBC key (handles Render generateValue: true keys lacking base64: prefix)
 APP_KEY="$(php -r '
     $k = trim((string) getenv("APP_KEY"));
@@ -122,7 +130,7 @@ php artisan view:cache
 
 chown -R www-data:www-data storage bootstrap/cache database
 
-# Warm storefront file cache right after Apache binds so the first visitor sees instant load
-(sleep 2 && curl -s "http://127.0.0.1:${PORT_VALUE}/shop" >/dev/null 2>&1 || true) &
+# Warm storefront & login file caches right after Apache binds so the first visitor sees instant load
+(sleep 1 && curl -s "http://127.0.0.1:${PORT_VALUE}/shop" >/dev/null 2>&1 && curl -s "http://127.0.0.1:${PORT_VALUE}/login" >/dev/null 2>&1 || true) &
 
 exec apache2-foreground

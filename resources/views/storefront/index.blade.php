@@ -11,7 +11,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 </head>
 <body class="bg-white text-[#0F1111] antialiased min-h-screen flex flex-col">
 
@@ -735,7 +736,7 @@
                 <div id="branches" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     @foreach($branches as $branch)
                         @php
-                            $bPhone = preg_replace('/[^0-9]/', '', $branch->phone ?: ($company->phone ?? '9820154321'));
+                            $bPhone = preg_replace('/[^0-9]/', '', $branch->phone ?: ($company->phone ?? '9827375875'));
                             $bWa = str_starts_with($bPhone, '91') ? $bPhone : '91'.$bPhone;
                         @endphp
                         <div class="bg-white border border-gray-200 rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3">
@@ -746,7 +747,7 @@
                                 </div>
                                 <h3 class="font-bold text-sm sm:text-base text-[#0F1111]">{{ $branch->name }}</h3>
                                 <p class="text-xs text-[#565959] mt-1">{{ $branch->address }}, {{ $branch->city }}</p>
-                                <p class="text-xs font-semibold text-[#0F1111] mt-1">{{ $branch->phone ?: ($company->phone ?? '+91 98201 54321') }}</p>
+                                <p class="text-xs font-semibold text-[#0F1111] mt-1">{{ $branch->phone ?: ($company->phone ?? '+91 98273 75875') }}</p>
                             </div>
                             <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
                                 <span class="text-[#565959]">Sales, Pickup &amp; Service</span>

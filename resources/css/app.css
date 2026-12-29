@@ -28,6 +28,7 @@ html {
     color: var(--amz-text);
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
     overflow-x: clip;
 }
 
@@ -35,7 +36,12 @@ body {
     background-color: #FFFFFF;
     color: var(--amz-text);
     font-family: var(--font-sans);
+    touch-action: manipulation;
     overflow-x: clip;
+}
+
+a, button, input, select, textarea, summary {
+    touch-action: manipulation;
 }
 
 [x-cloak] {
@@ -108,48 +114,60 @@ body {
     display: none;
 }
 
-/* Liquid Glass Header, Search & Bottom Bar */
+/* Liquid Glass Header, Search & Bottom Bar (GPU-composited for 120fps Android scrolling) */
 .liquid-glass-header {
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(19, 28, 46, 0.78) 100%);
-    backdrop-filter: blur(20px) saturate(175%);
-    -webkit-backdrop-filter: blur(20px) saturate(175%);
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(19, 28, 46, 0.90) 100%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: 0 8px 28px rgba(2, 6, 23, 0.28);
+    box-shadow: 0 6px 20px rgba(2, 6, 23, 0.24);
+    transform: translate3d(0, 0, 0);
+    contain: layout style;
 }
 .liquid-glass-subnav {
-    background: rgba(30, 41, 59, 0.45);
+    background: rgba(30, 41, 59, 0.55);
     border-top: 1px solid rgba(255, 255, 255, 0.10);
 }
 .liquid-glass-search {
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.55);
-    box-shadow: 0 4px 14px rgba(2, 6, 23, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow: 0 3px 10px rgba(2, 6, 23, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 .liquid-glass-bottom {
-    background: rgba(255, 255, 255, 0.84);
-    backdrop-filter: blur(20px) saturate(170%);
-    -webkit-backdrop-filter: blur(20px) saturate(170%);
-    border-top: 1px solid rgba(226, 232, 240, 0.85);
-    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid rgba(226, 232, 240, 0.9);
+    box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.08);
+    transform: translate3d(0, 0, 0);
+    contain: layout style;
 }
 
-/* Top Smartphones 3D Motion Carousel + Liquid Glass Slides */
+/* Top Smartphones Horizontal Slider + Liquid Glass Slides */
 .phone-slider-3d {
     perspective: 1100px;
 }
 .phone-slide-3d {
     transform-style: preserve-3d;
-    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, box-shadow 0.55s ease;
-    will-change: transform, opacity;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    will-change: transform;
 }
 .liquid-glass-slide {
-    background: linear-gradient(140deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 52%, rgba(96, 165, 250, 0.16) 100%);
-    backdrop-filter: blur(18px) saturate(165%);
-    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    background: linear-gradient(140deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.10) 52%, rgba(96, 165, 250, 0.18) 100%);
     border: 1px solid rgba(255, 255, 255, 0.32);
-    box-shadow: 0 22px 44px rgba(2, 6, 23, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    box-shadow: 0 14px 30px rgba(2, 6, 23, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    transform: translate3d(0, 0, 0);
+}
+@media (min-width: 768px) {
+    .liquid-glass-header,
+    .liquid-glass-bottom {
+        backdrop-filter: blur(14px) saturate(140%);
+        -webkit-backdrop-filter: blur(14px) saturate(140%);
+    }
+    .liquid-glass-slide {
+        backdrop-filter: blur(12px) saturate(140%);
+        -webkit-backdrop-filter: blur(12px) saturate(140%);
+    }
 }
 .liquid-glass-slide::before {
     content: "";
