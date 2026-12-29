@@ -4,8 +4,8 @@
 @endphp
 
 <div x-data="{ drawerOpen: false, accountSheet: false }">
-    <!-- Primary Amazon-Style Dark Navy Header (#131921) -->
-    <header class="bg-[#131921] text-white sticky top-0 z-40 shadow-sm">
+    <!-- Primary Liquid Glass Dark Navy Header -->
+    <header class="liquid-glass-header text-white sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-4">
             <!-- Left: Hamburger (Mobile) + Brand Logo & Name -->
             <div class="flex items-center gap-2 min-w-0">
@@ -13,13 +13,13 @@
                     type="button"
                     @click="drawerOpen = true"
                     aria-label="Open categories menu"
-                    class="lg:hidden p-1.5 -ml-1 rounded-md text-white hover:bg-white/10 shrink-0"
+                    class="lg:hidden p-1.5 -ml-1 rounded-lg bg-white/10 border border-white/15 text-white hover:bg-white/20 shrink-0 transition"
                 >
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
 
                 <a href="{{ route('shop.index') }}" class="flex items-center gap-2 min-w-0 group py-0.5">
-                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#FFD814] text-[#131921] flex items-center justify-center font-display font-black text-base sm:text-lg shrink-0">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#FFE44D] to-[#FFD814] text-[#131921] flex items-center justify-center font-display font-black text-base sm:text-lg shrink-0 shadow-[0_2px_10px_rgba(255,216,20,0.35)] border border-white/40">
                         P
                     </div>
                     <div class="min-w-0 leading-tight">
@@ -44,7 +44,7 @@
 
             <!-- Center Desktop Search Bar with Autocomplete -->
             <div class="hidden lg:block flex-1 max-w-2xl relative" x-data="searchAutocomplete('{{ route('shop.suggestions') }}', '{{ addslashes(request('search', '')) }}')">
-                <form method="GET" action="{{ route('shop.index') }}" class="flex items-stretch rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-[#FFA41C]">
+                <form method="GET" action="{{ route('shop.index') }}" class="liquid-glass-search flex items-stretch rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-[#FFD814]">
                     @if(request('category'))
                         <input type="hidden" name="category" value="{{ request('category') }}">
                     @endif
@@ -110,7 +110,7 @@
                 </a>
 
                 <!-- Wishlist Icon (Compact on Mobile/Desktop) -->
-                <a href="{{ route('shop.wishlist') }}" aria-label="Wishlist" class="relative p-1.5 sm:px-2 sm:py-1 rounded hover:bg-white/10 flex items-center gap-1">
+                <a href="{{ route('shop.wishlist') }}" aria-label="Wishlist" class="relative p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-white/10 border border-white/15 hover:bg-white/20 flex items-center gap-1 transition">
                     <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
                     @if($wishCount > 0)
                         <span class="text-[10px] font-bold bg-[#FFD814] text-[#131921] rounded-full px-1.5 leading-4">{{ $wishCount }}</span>
@@ -118,21 +118,21 @@
                 </a>
 
                 <!-- Cart Icon with Live Count -->
-                <a href="{{ route('shop.cart') }}" class="relative flex items-center gap-1.5 px-2 py-1 rounded hover:bg-white/10">
+                <a href="{{ route('shop.cart') }}" class="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15 hover:bg-white/20 transition">
                     <div class="relative">
-                        <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                        <span class="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FFA41C] text-[#131921] text-[11px] font-extrabold flex items-center justify-center leading-none">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        <span class="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FFA41C] text-[#131921] text-[11px] font-extrabold flex items-center justify-center leading-none shadow-xs">
                             {{ $cartCount }}
                         </span>
                     </div>
-                    <span class="hidden sm:inline text-xs font-bold text-white mt-2">Cart</span>
+                    <span class="hidden sm:inline text-xs font-bold text-white">Cart</span>
                 </a>
             </div>
         </div>
 
         <!-- Mobile Compact Search Row (< lg) -->
         <div class="lg:hidden px-3 pb-2.5 relative" x-data="searchAutocomplete('{{ route('shop.suggestions') }}', '{{ addslashes(request('search', '')) }}')">
-            <form method="GET" action="{{ route('shop.index') }}" class="flex items-stretch rounded-lg overflow-hidden bg-white">
+            <form method="GET" action="{{ route('shop.index') }}" class="liquid-glass-search flex items-stretch rounded-xl overflow-hidden">
                 @if(request('category'))
                     <input type="hidden" name="category" value="{{ request('category') }}">
                 @endif
@@ -167,35 +167,35 @@
             </div>
         </div>
 
-        <!-- Secondary Charcoal Navigation Row (#232F3E) -->
-        <nav class="bg-[#232F3E] text-white text-xs border-t border-white/10">
-            <div class="max-w-7xl mx-auto px-3 sm:px-4 flex items-center gap-1 overflow-x-auto scrollbar-none py-1.5">
-                <button type="button" @click="drawerOpen = true" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded font-bold hover:bg-white/10 whitespace-nowrap shrink-0">
+        <!-- Secondary Liquid Glass Navigation Row -->
+        <nav class="liquid-glass-subnav text-white text-xs">
+            <div class="max-w-7xl mx-auto px-3 sm:px-4 flex items-center gap-1.5 overflow-x-auto scrollbar-none py-1.5">
+                <button type="button" @click="drawerOpen = true" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold hover:bg-white/15 whitespace-nowrap shrink-0 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     <span>All</span>
                 </button>
-                <a href="{{ route('shop.index') }}" class="px-2.5 py-1.5 rounded hover:bg-white/10 font-medium whitespace-nowrap shrink-0 {{ request()->routeIs('shop.index') && !request('category') && !request('deals') && !request('bestsellers') ? 'text-[#FFD814] font-semibold' : '' }}">
+                <a href="{{ route('shop.index') }}" class="px-3 py-1 rounded-full hover:bg-white/15 font-medium whitespace-nowrap shrink-0 transition {{ request()->routeIs('shop.index') && !request('category') && !request('deals') && !request('bestsellers') ? 'bg-white/15 border border-white/25 text-[#FFD814] font-semibold' : '' }}">
                     Home
                 </a>
-                <a href="{{ route('shop.index', ['category' => 'smartphones']) }}" class="px-2.5 py-1.5 rounded hover:bg-white/10 font-medium whitespace-nowrap shrink-0 {{ request('category') === 'smartphones' ? 'text-[#FFD814] font-semibold' : '' }}">
+                <a href="{{ route('shop.index', ['category' => 'smartphones']) }}" class="px-3 py-1 rounded-full hover:bg-white/15 font-medium whitespace-nowrap shrink-0 transition {{ request('category') === 'smartphones' ? 'bg-white/15 border border-white/25 text-[#FFD814] font-semibold' : '' }}">
                     Buy Mobiles
                 </a>
-                <a href="{{ route('shop.used') }}" class="px-2.5 py-1.5 rounded hover:bg-white/10 font-medium whitespace-nowrap shrink-0 {{ request()->routeIs('shop.used') ? 'text-[#FFD814] font-semibold' : '' }}">
+                <a href="{{ route('shop.used') }}" class="px-3 py-1 rounded-full hover:bg-white/15 font-medium whitespace-nowrap shrink-0 transition {{ request()->routeIs('shop.used') ? 'bg-white/15 border border-white/25 text-[#FFD814] font-semibold' : '' }}">
                     Used / Refurbished
                 </a>
-                <a href="{{ route('shop.sell') }}" class="px-2.5 py-1.5 rounded hover:bg-white/10 font-medium whitespace-nowrap shrink-0 {{ request()->routeIs('shop.sell') ? 'text-[#FFD814] font-semibold' : '' }}">
+                <a href="{{ route('shop.sell') }}" class="px-3 py-1 rounded-full hover:bg-white/15 font-medium whitespace-nowrap shrink-0 transition {{ request()->routeIs('shop.sell') ? 'bg-white/15 border border-white/25 text-[#FFD814] font-semibold' : '' }}">
                     Sell Old Phone
                 </a>
-                <a href="{{ route('shop.repair') }}" class="px-2.5 py-1.5 rounded hover:bg-white/10 font-medium whitespace-nowrap shrink-0 {{ request()->routeIs('shop.repair') ? 'text-[#FFD814] font-semibold' : '' }}">
+                <a href="{{ route('shop.repair') }}" class="px-3 py-1 rounded-full hover:bg-white/15 font-medium whitespace-nowrap shrink-0 transition {{ request()->routeIs('shop.repair') ? 'bg-white/15 border border-white/25 text-[#FFD814] font-semibold' : '' }}">
                     Book Repair
                 </a>
-                <a href="{{ route('shop.repair.track') }}" class="px-2.5 py-1.5 rounded hover:bg-white/10 font-medium whitespace-nowrap shrink-0 {{ request()->routeIs('shop.repair.track') ? 'text-[#FFD814] font-semibold' : '' }}">
+                <a href="{{ route('shop.repair.track') }}" class="px-3 py-1 rounded-full hover:bg-white/15 font-medium whitespace-nowrap shrink-0 transition {{ request()->routeIs('shop.repair.track') ? 'bg-white/15 border border-white/25 text-[#FFD814] font-semibold' : '' }}">
                     Track Repair
                 </a>
-                <a href="{{ route('shop.index', ['category' => 'accessories']) }}" class="px-2.5 py-1.5 rounded hover:bg-white/10 font-medium whitespace-nowrap shrink-0 {{ request('category') === 'accessories' ? 'text-[#FFD814] font-semibold' : '' }}">
+                <a href="{{ route('shop.index', ['category' => 'accessories']) }}" class="px-3 py-1 rounded-full hover:bg-white/15 font-medium whitespace-nowrap shrink-0 transition {{ request('category') === 'accessories' ? 'bg-white/15 border border-white/25 text-[#FFD814] font-semibold' : '' }}">
                     Accessories
                 </a>
-                <a href="{{ route('shop.index', ['deals' => 1]) }}" class="px-2.5 py-1.5 rounded hover:bg-white/10 font-medium whitespace-nowrap shrink-0 {{ request('deals') ? 'text-[#FFD814] font-semibold' : '' }}">
+                <a href="{{ route('shop.index', ['deals' => 1]) }}" class="px-3 py-1 rounded-full hover:bg-white/15 font-medium whitespace-nowrap shrink-0 transition {{ request('deals') ? 'bg-white/15 border border-white/25 text-[#FFD814] font-semibold' : '' }}">
                     Today's Deals
                 </a>
             </div>
@@ -284,8 +284,8 @@
         </div>
     @endif
 
-    <!-- Android Sticky Bottom Navigation Bar (Home, Sell, Repair, Cart, Account) -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+    <!-- Android Sticky Liquid Glass Bottom Navigation Bar (Buy, Sell, Repair, Cart, Account) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 liquid-glass-bottom">
         <div class="grid grid-cols-5 h-14 text-[10px] font-semibold text-[#565959]">
             <a href="{{ route('shop.index') }}" class="flex flex-col items-center justify-center gap-0.5 {{ request()->routeIs('shop.index') ? 'text-[#007185]' : '' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>

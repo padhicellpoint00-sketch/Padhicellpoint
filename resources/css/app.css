@@ -108,6 +108,33 @@ body {
     display: none;
 }
 
+/* Liquid Glass Header, Search & Bottom Bar */
+.liquid-glass-header {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(19, 28, 46, 0.78) 100%);
+    backdrop-filter: blur(20px) saturate(175%);
+    -webkit-backdrop-filter: blur(20px) saturate(175%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 8px 28px rgba(2, 6, 23, 0.28);
+}
+.liquid-glass-subnav {
+    background: rgba(30, 41, 59, 0.45);
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+.liquid-glass-search {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 4px 14px rgba(2, 6, 23, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.liquid-glass-bottom {
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(20px) saturate(170%);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    border-top: 1px solid rgba(226, 232, 240, 0.85);
+    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+}
+
 /* Top Smartphones 3D Motion Carousel + Liquid Glass Slides */
 .phone-slider-3d {
     perspective: 1100px;
