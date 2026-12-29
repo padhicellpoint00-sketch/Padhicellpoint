@@ -7,8 +7,8 @@
     <footer class="bg-[#232F3E] text-gray-300 text-xs">
         <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-2 md:grid-cols-4 gap-8">
             <div class="col-span-2 md:col-span-1 space-y-2.5">
-                <div class="flex items-center gap-2">
-                    <div class="w-7 h-7 rounded-md bg-[#FFD814] text-[#131921] flex items-center justify-center font-display font-black text-sm">P</div>
+                <div class="flex items-center gap-2.5">
+                    <img src="{{ asset('images/padhi-logo.png') }}" alt="{{ $company->name ?? 'Padhi Cell Point' }} Logo" class="w-9 h-9 rounded-full object-contain shrink-0">
                     <span class="font-display font-bold text-white text-sm">{{ $company->name ?? 'Padhi Cell Point' }}</span>
                 </div>
                 <p class="text-[11px] text-gray-300 leading-relaxed">

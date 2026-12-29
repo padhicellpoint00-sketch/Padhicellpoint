@@ -19,9 +19,11 @@
                 </button>
 
                 <a href="{{ route('shop.index') }}" class="flex items-center gap-2 min-w-0 group py-0.5">
-                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#FFE44D] to-[#FFD814] text-[#131921] flex items-center justify-center font-display font-black text-base sm:text-lg shrink-0 shadow-[0_2px_10px_rgba(255,216,20,0.35)] border border-white/40">
-                        P
-                    </div>
+                    <img
+                        src="{{ asset('images/padhi-logo.png') }}"
+                        alt="{{ $company->name ?? 'Padhi Cell Point' }} Logo"
+                        class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(255,216,20,0.35)]"
+                    >
                     <div class="min-w-0 leading-tight">
                         <span class="font-display font-bold text-white text-sm sm:text-base tracking-tight truncate block">
                             {{ $company->name ?? 'Padhi Cell Point' }}
@@ -208,7 +210,7 @@
         <aside class="relative w-80 max-w-[85vw] bg-white text-[#0F1111] h-full overflow-y-auto shadow-2xl z-10 flex flex-col">
             <div class="bg-[#232F3E] text-white px-4 py-3.5 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-full bg-[#FFD814] text-[#131921] flex items-center justify-center font-bold">P</div>
+                    <img src="{{ asset('images/padhi-logo.png') }}" alt="{{ $company->name ?? 'Padhi Cell Point' }} Logo" class="w-9 h-9 rounded-full object-contain shrink-0">
                     <div class="font-bold text-sm">Browse {{ $company->name ?? 'Padhi Cell Point' }}</div>
                 </div>
                 <button type="button" @click="drawerOpen = false" class="p-1 text-white hover:bg-white/10 rounded">

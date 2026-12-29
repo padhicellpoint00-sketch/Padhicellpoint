@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#131921">
     <title>{{ $company->name ?? 'Padhi Cell Point' }} — Online Store</title>
     <meta name="description" content="Shop genuine smartphones, Apple iPhones, Samsung Galaxy, OnePlus, smartwatches, audio & accessories at {{ $company->name ?? 'Padhi Cell Point' }}.">
+    <link rel="icon" type="image/png" href="{{ asset('images/padhi-favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

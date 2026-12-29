@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Super Admin Login — Padhi Cell Point</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/padhi-favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>body { font-family: 'Inter', system-ui, sans-serif; }</style>
@@ -12,9 +14,11 @@
 
     <div class="w-full max-w-md">
         <div class="text-center mb-6">
-            <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-600 font-bold text-white text-2xl shadow-lg mb-2">
-                P
-            </div>
+            <img
+                src="{{ asset('images/padhi-logo.png') }}"
+                alt="Padhi Cell Point Logo"
+                class="w-20 h-20 mx-auto rounded-full object-contain drop-shadow-[0_6px_18px_rgba(255,216,20,0.3)] mb-3"
+            >
             <h1 class="text-xl font-bold tracking-tight text-white">Padhi Cell Point — Super Admin</h1>
             <p class="text-xs text-slate-400 mt-1">Restricted Super Admin Control Panel</p>
         </div>
