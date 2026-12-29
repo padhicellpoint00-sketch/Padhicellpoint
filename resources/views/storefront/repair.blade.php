@@ -58,14 +58,10 @@
                             <option value="Other">Other Brand</option>
                         </select>
                     </div>
-                    <div>
+                    <div class="sm:col-span-2">
                         <label class="block text-xs font-bold text-[#0F1111] mb-1">Device Model *</label>
                         <input type="text" name="model" value="{{ old('model') }}" required placeholder="e.g. iPhone 14 Pro / S23" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
                         @error('model') <span class="text-[11px] text-[#CC0C39]">{{ $message }}</span> @enderror
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#0F1111] mb-1">IMEI / Serial (Optional)</label>
-                        <input type="text" name="imei" value="{{ old('imei') }}" maxlength="25" placeholder="Dial *#06#" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
                     </div>
                 </div>
 

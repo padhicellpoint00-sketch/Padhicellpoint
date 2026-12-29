@@ -113,7 +113,7 @@ class StorefrontController extends Controller
         $categoryShelves = [
             [
                 'title' => 'Top Smartphones',
-                'subtitle' => 'Genuine IMEI-verified devices with official GST invoice',
+                'subtitle' => '100% genuine smartphones with official GST invoice',
                 'link' => route('shop.index', ['category' => 'smartphones']),
                 'items' => $allActive->filter(fn($p) => ($p->category->slug ?? '') === 'smartphones')->take(5),
             ],

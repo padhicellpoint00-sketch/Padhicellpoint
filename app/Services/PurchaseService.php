@@ -249,6 +249,8 @@ class PurchaseService
                 $userId
             );
 
+            StorefrontCatalogService::bustCache();
+
             return $purchase;
         });
     }

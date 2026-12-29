@@ -101,7 +101,7 @@
                                 <span class="px-1.5 py-0.5 rounded-full bg-gray-100 text-[10px]">{{ $wishCount }}</span>
                             @endif
                         </a>
-                        <a href="{{ route('warranty.index') }}" target="_blank" class="block px-4 py-2 hover:bg-gray-100 font-semibold">IMEI Warranty Check</a>
+                        <a href="{{ route('shop.repair.track') }}" class="block px-4 py-2 hover:bg-gray-100 font-semibold">Track Repair Status</a>
                     </div>
                 </div>
 
@@ -262,7 +262,6 @@
                         <li><a href="{{ route('shop.cart') }}" class="block py-2 px-2.5 rounded-lg hover:bg-gray-100 font-medium">Shopping Cart ({{ $cartCount }})</a></li>
                         <li><a href="{{ route('shop.wishlist') }}" class="block py-2 px-2.5 rounded-lg hover:bg-gray-100 font-medium">Wish List ({{ $wishCount }})</a></li>
                         <li><a href="{{ route('shop.orders') }}" class="block py-2 px-2.5 rounded-lg hover:bg-gray-100 font-medium">Your Orders</a></li>
-                        <li><a href="{{ route('warranty.index') }}" target="_blank" class="block py-2 px-2.5 rounded-lg hover:bg-gray-100 font-medium">IMEI Warranty Verification</a></li>
                     </ul>
                 </div>
             </div>
@@ -331,7 +330,7 @@
             </div>
             <a href="{{ route('shop.orders') }}" class="block py-2.5 px-3 rounded-lg hover:bg-gray-50">Your Orders</a>
             <a href="{{ route('shop.wishlist') }}" class="block py-2.5 px-3 rounded-lg hover:bg-gray-50">Wish List ({{ $wishCount }})</a>
-            <a href="{{ route('warranty.index') }}" target="_blank" class="block py-2.5 px-3 rounded-lg hover:bg-gray-50">IMEI Warranty Check</a>
+            <a href="{{ route('shop.repair.track') }}" class="block py-2.5 px-3 rounded-lg hover:bg-gray-50">Track Repair Status</a>
         </div>
     </div>
 </div>

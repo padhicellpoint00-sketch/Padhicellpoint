@@ -45,8 +45,8 @@ class ExchangeController extends Controller
             'customer_id' => 'required|exists:customers,id',
             'old_brand' => 'required|string',
             'old_model' => 'required|string',
-            'imei1' => 'required|string|min:14|max:20',
-            'imei2' => 'nullable|string|min:14|max:20',
+            'imei1' => 'nullable|string|max:25',
+            'imei2' => 'nullable|string|max:25',
             'serial_number' => 'nullable|string',
             'condition_screen' => 'required|string',
             'condition_battery' => 'required|string',
@@ -60,13 +60,15 @@ class ExchangeController extends Controller
             'notes' => 'nullable|string',
         ]);
 
+        $imei1Val = !empty($validated['imei1']) ? trim($validated['imei1']) : ('TRADE-' . now()->format('YmdHis'));
+
         $exchange = ExchangeTransaction::create([
             'tenant_id' => $tenantId,
             'branch_id' => $branchId,
             'customer_id' => $validated['customer_id'],
             'old_brand' => $validated['old_brand'],
             'old_model' => $validated['old_model'],
-            'imei1' => trim($validated['imei1']),
+            'imei1' => $imei1Val,
             'imei2' => !empty($validated['imei2']) ? trim($validated['imei2']) : null,
             'serial_number' => $validated['serial_number'] ?? null,
             'condition_screen' => $validated['condition_screen'],
@@ -88,7 +90,7 @@ class ExchangeController extends Controller
             'exchange_id' => $exchange->id,
             'brand' => $validated['old_brand'],
             'model' => $validated['old_model'],
-            'imei1' => trim($validated['imei1']),
+            'imei1' => $imei1Val,
             'imei2' => !empty($validated['imei2']) ? trim($validated['imei2']) : null,
             'grading' => $validated['grading'],
             'purchase_cost' => $validated['approved_value'],

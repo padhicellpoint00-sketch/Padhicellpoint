@@ -95,28 +95,20 @@ class SaleService
                 $itemDiscount = (float) ($itemData['discount'] ?? 0);
                 $lineSubtotal = round(($unitPrice * $quantity) - $itemDiscount, 2);
 
-                $imeis = $itemData['imeis'] ?? [];
+                $imeis = array_values(array_filter(array_map('trim', (array) ($itemData['imeis'] ?? []))));
                 $variantId = !empty($itemData['variant_id']) ? (int) $itemData['variant_id'] : null;
 
-                // If serialized product, ensure IMEIs are specified and available
-                if ($product->isSerialized()) {
-                    if (count($imeis) !== $quantity) {
-                        throw new Exception("Product '{$product->name}' requires {$quantity} IMEI(s), but " . count($imeis) . " provided.");
-                    }
-
+                // Optional IMEI lookup only if explicitly provided; direct quantity selling requires no IMEI.
+                if (!empty($imeis)) {
                     foreach ($imeis as $imeiStr) {
                         $imeiRecord = ImeiRecord::withoutGlobalScope('tenant')
                             ->where('tenant_id', $tenantId)
                             ->where('branch_id', $branchId)
-                            ->where('imei1', trim($imeiStr))
+                            ->where('imei1', $imeiStr)
                             ->first();
 
-                        if (!$imeiRecord) {
-                            throw new Exception("IMEI '{$imeiStr}' was not found in branch stock.");
-                        }
-
-                        if ($imeiRecord->status !== 'in_stock') {
-                            throw new Exception("IMEI '{$imeiStr}' cannot be sold because its status is '{$imeiRecord->status}'. Only 'in_stock' devices can be sold.");
+                        if (!$imeiRecord || $imeiRecord->status !== 'in_stock') {
+                            throw new Exception("IMEI '{$imeiStr}' is unavailable in branch stock.");
                         }
 
                         if (!$variantId && $imeiRecord->variant_id) {
@@ -254,19 +246,21 @@ class SaleService
                     'warranty_months' => $item['warranty_months'],
                 ]);
 
-                // Deduct stock balance
-                $this->inventoryService->adjustStock(
-                    $tenantId,
-                    $branchId,
-                    $item['product']->id,
-                    $item['variant_id'],
-                    -$item['quantity'],
-                    'sale',
-                    'Sale',
-                    $sale->id,
-                    "Sale Invoice #{$invoiceNumber}",
-                    $userId
-                );
+                // Deduct stock balance (skip service/labor items)
+                if ($item['product']->type !== 'service') {
+                    $this->inventoryService->adjustStock(
+                        $tenantId,
+                        $branchId,
+                        $item['product']->id,
+                        $item['variant_id'],
+                        -$item['quantity'],
+                        'sale',
+                        'Sale',
+                        $sale->id,
+                        "Sale Invoice #{$invoiceNumber}",
+                        $userId
+                    );
+                }
 
                 // Update IMEIs to 'sold'
                 foreach ($item['imeis'] as $imeiStr) {
@@ -347,6 +341,8 @@ class SaleService
 
             // 9. Post double-entry bookkeeping journal entries
             $this->accountingService->recordSale($sale);
+
+            StorefrontCatalogService::bustCache();
 
             return $sale;
         });

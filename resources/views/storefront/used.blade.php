@@ -20,7 +20,7 @@
                 <div>
                     <span class="text-[11px] font-bold uppercase tracking-wider text-[#007185]">Quality-Tested Pre-Owned</span>
                     <h1 class="font-display font-bold text-xl sm:text-2xl text-[#0F1111]">Certified Used &amp; Refurbished Mobiles</h1>
-                    <p class="text-xs text-[#565959] mt-0.5">Every device passes 32-point diagnostics, IMEI check &amp; comes with store warranty.</p>
+                    <p class="text-xs text-[#565959] mt-0.5">Every device passes 32-point quality diagnostics &amp; comes with store warranty.</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <a href="{{ route('shop.sell') }}" class="btn-amz-orange px-4 py-2 text-xs font-bold">Sell Your Old Phone</a>

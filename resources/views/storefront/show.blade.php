@@ -378,7 +378,7 @@
                         A smarter {{ $product->category->name ?? 'device' }}. Built for everyday reliability.
                     </h2>
                     <p class="text-xs sm:text-sm text-gray-300">
-                        100% genuine factory-sealed inventory with IMEI verification and official {{ $product->warranty_months ?? 12 }}-month brand warranty.
+                        100% genuine factory-sealed inventory with official GST invoice and {{ $product->warranty_months ?? 12 }}-month brand warranty.
                     </p>
                 </div>
                 <div class="md:col-span-5 flex justify-center">

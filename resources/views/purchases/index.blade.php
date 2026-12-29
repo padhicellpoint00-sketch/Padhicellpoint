@@ -7,7 +7,7 @@
     <div class="flex items-center justify-between pb-2 border-b border-slate-200">
         <div>
             <h1 class="text-base font-bold text-slate-900 tracking-tight">Supplier Purchases & Goods Receipt Notes (GRN)</h1>
-            <p class="text-xs text-slate-500">Receive inventory stock from distributors with serialized IMEI capture</p>
+            <p class="text-xs text-slate-500">Receive inventory stock from distributors directly by quantity</p>
         </div>
         <a href="{{ route('purchases.create') }}" class="px-3 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>

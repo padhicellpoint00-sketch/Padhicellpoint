@@ -119,24 +119,18 @@
                     <input type="text" name="model" required placeholder="e.g. iPhone 13 Pro, Galaxy S22" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 text-xs focus:bg-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Device IMEI (15 digits)</label>
-                    <input type="text" name="imei" placeholder="Primary IMEI" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 font-mono text-xs focus:bg-white focus:outline-none focus:border-indigo-500">
+                    <label class="block font-semibold text-slate-700 mb-1">Serial / Device Note (Optional)</label>
+                    <input type="text" name="serial_number" placeholder="Optional Serial / Ref" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 font-mono text-xs focus:bg-white focus:outline-none focus:border-indigo-500">
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Serial Number</label>
-                    <input type="text" name="serial_number" placeholder="Optional S/N" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 font-mono text-xs">
-                </div>
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Warranty Status *</label>
-                    <select name="warranty_status" required class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 text-xs">
-                        <option value="out_of_warranty" selected>Out of Warranty</option>
-                        <option value="under_store_warranty">Under Store Warranty</option>
-                        <option value="under_brand_warranty">Under Brand Warranty</option>
-                    </select>
-                </div>
+            <div class="mt-2">
+                <label class="block font-semibold text-slate-700 mb-1">Warranty Status *</label>
+                <select name="warranty_status" required class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 text-xs">
+                    <option value="out_of_warranty" selected>Out of Warranty</option>
+                    <option value="under_store_warranty">Under Store Warranty</option>
+                    <option value="under_brand_warranty">Under Brand Warranty</option>
+                </select>
             </div>
         </div>
 

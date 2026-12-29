@@ -42,16 +42,16 @@
         </div>
     </div>
 
-    <!-- Items & Captured IMEIs -->
+    <!-- Items -->
     <div class="bg-white rounded border border-slate-200 shadow-sm overflow-hidden text-xs">
         <div class="p-2.5 bg-slate-50 border-b border-slate-200 font-bold text-slate-800 uppercase tracking-wider text-[11px]">
-            Received Products & Registered IMEIs
+            Received Products
         </div>
         <table class="w-full text-left compact-table">
             <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
                 <tr>
                     <th>#</th>
-                    <th>Product & Registered Serial / IMEI Details</th>
+                    <th>Product Details</th>
                     <th>Qty</th>
                     <th>Unit Cost</th>
                     <th>Tax Rate</th>
@@ -67,15 +67,6 @@
                             <div class="font-bold text-slate-900">{{ $item->product?->name }}</div>
                             @if($item->variant)
                                 <div class="text-slate-500 text-[11px]">{{ $item->variant->name }}</div>
-                            @endif
-                            @if(!empty($item->imeis) && is_array($item->imeis))
-                                <div class="mt-1 flex flex-wrap gap-1">
-                                    @foreach($item->imeis as $im)
-                                        <a href="{{ route('imei.index', ['search' => $im]) }}" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                            IMEI: {{ $im }}
-                                        </a>
-                                    @endforeach
-                                </div>
                             @endif
                         </td>
                         <td class="font-bold text-slate-800">{{ $item->quantity }}</td>

@@ -82,15 +82,6 @@
                             @endif
                         </td>
                     </tr>
-                    @if(!empty($item->imeis) && is_array($item->imeis))
-                        @foreach($item->imeis as $im)
-                            <tr>
-                                <td colspan="4" style="font-size: 9px; padding-left: 5px;">
-                                    IMEI: {{ $im }}
-                                </td>
-                            </tr>
-                        @endforeach
-                    @endif
                     <tr>
                         <td style="font-size: 9px;">HSN: {{ $item->product?->hsn_code }}</td>
                         <td class="text-center">{{ $item->quantity }}</td>

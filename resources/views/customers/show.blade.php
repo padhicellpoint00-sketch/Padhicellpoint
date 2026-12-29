@@ -42,9 +42,9 @@
             <span class="text-[10px] text-slate-400">Total job cards registered</span>
         </div>
         <div class="card p-3 bg-white">
-            <span class="text-xs text-slate-500 font-medium">Registered Devices</span>
-            <div class="text-lg font-bold text-emerald-600 mt-1">{{ $customer->imeiDevices->count() }} IMEIs</div>
-            <span class="text-[10px] text-slate-400">Active serials linked</span>
+            <span class="text-xs text-slate-500 font-medium">Loyalty Points</span>
+            <div class="text-lg font-bold text-emerald-600 mt-1">{{ $customer->loyalty_points ?? 0 }} pts</div>
+            <span class="text-[10px] text-slate-400">Available reward balance</span>
         </div>
     </div>
 
@@ -121,48 +121,6 @@
                 </div>
             </div>
 
-            <!-- Linked IMEI Devices -->
-            <div class="card bg-white overflow-hidden">
-                <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-                    <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Registered IMEI Devices</h3>
-                    <span class="text-xs text-slate-400">{{ $customer->imeiDevices->count() }} devices</span>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="compact-table w-full text-xs">
-                        <thead>
-                            <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
-                                <th class="text-left py-2 px-3">Device / Model</th>
-                                <th class="text-left py-2 px-3">Primary IMEI</th>
-                                <th class="text-left py-2 px-3">Warranty Expiry</th>
-                                <th class="text-center py-2 px-3">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">
-                            @forelse($customer->imeiDevices as $device)
-                            <tr class="hover:bg-slate-50">
-                                <td class="py-2 px-3 font-medium text-slate-800">{{ $device->product->name ?? 'Device' }}</td>
-                                <td class="py-2 px-3 font-mono text-slate-600">
-                                    <a href="{{ route('imei.show', $device->id) }}" class="text-indigo-600 hover:underline">{{ $device->imei1 }}</a>
-                                </td>
-                                <td class="py-2 px-3 text-slate-500">
-                                    {{ $device->warranty_expiry_date ? $device->warranty_expiry_date->format('d M Y') : 'N/A' }}
-                                    @if($device->warranty_expiry_date && $device->warranty_expiry_date->isFuture())
-                                        <span class="text-[10px] text-emerald-600 ml-1 font-semibold">(Active)</span>
-                                    @endif
-                                </td>
-                                <td class="py-2 px-3 text-center">
-                                    <span class="badge badge-info text-[10px]">{{ ucfirst($device->status) }}</span>
-                                </td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="4" class="py-3 text-center text-slate-400">No IMEI devices linked directly.</td>
-                            </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
         </div>
     </div>
 </div>

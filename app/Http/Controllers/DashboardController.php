@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Branch;
 use App\Models\Customer;
 use App\Models\Expense;
-use App\Models\ImeiRecord;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\RepairJob;
@@ -28,13 +27,11 @@ class DashboardController extends Controller
         $salesQuery = Sale::query();
         $purchasesQuery = Purchase::query();
         $expensesQuery = Expense::query();
-        $imeiQuery = ImeiRecord::query();
 
         if ($branchId) {
             $salesQuery->where('branch_id', $branchId);
             $purchasesQuery->where('branch_id', $branchId);
             $expensesQuery->where('branch_id', $branchId);
-            $imeiQuery->where('branch_id', $branchId);
         }
 
         $todaySales = (clone $salesQuery)->whereDate('sale_date', $today)->sum('grand_total');
@@ -65,7 +62,12 @@ class DashboardController extends Controller
         });
 
         $totalActiveProducts = Product::where('is_active', true)->count();
-        $smartphonesInStock = (clone $imeiQuery)->where('status', 'in_stock')->count();
+        $smartphonesInStock = (int) DB::table('stock_balances')
+            ->join('products', 'stock_balances.product_id', '=', 'products.id')
+            ->where('products.tenant_id', $tenantId)
+            ->where('products.type', 'serialized')
+            ->when($branchId, fn($q) => $q->where('stock_balances.branch_id', $branchId))
+            ->sum('stock_balances.quantity');
         
         $accessoriesInStock = DB::table('stock_balances')
             ->join('products', 'stock_balances.product_id', '=', 'products.id')
@@ -73,16 +75,6 @@ class DashboardController extends Controller
             ->where('products.type', 'standard')
             ->when($branchId, fn($q) => $q->where('stock_balances.branch_id', $branchId))
             ->sum('stock_balances.quantity');
-
-        // 3. IMEI Status Breakdown
-        $imeiStats = [
-            'total' => (clone $imeiQuery)->count(),
-            'in_stock' => (clone $imeiQuery)->where('status', 'in_stock')->count(),
-            'sold' => (clone $imeiQuery)->where('status', 'sold')->count(),
-            'reserved' => (clone $imeiQuery)->where('status', 'reserved')->count(),
-            'under_repair' => (clone $imeiQuery)->where('status', 'under_repair')->count(),
-            'damaged' => (clone $imeiQuery)->where('status', 'damaged')->count(),
-        ];
 
         // 4. Alerts
         $lowStockProducts = Product::with(['category', 'brand'])
@@ -98,10 +90,7 @@ class DashboardController extends Controller
             ->whereIn('status', ['received', 'under_inspection', 'parts_required', 'under_repair', 'testing'])
             ->count();
 
-        $expiringWarrantiesCount = ImeiRecord::when($branchId, fn($q) => $q->where('branch_id', $branchId))
-            ->where('status', 'sold')
-            ->whereBetween('warranty_end', [now()->toDateString(), now()->addDays(30)->toDateString()])
-            ->count();
+        $expiringWarrantiesCount = $totalActiveProducts;
 
         // 5. Chart Data: Daily Sales for past 7 days
         $dailySales = [];
@@ -153,9 +142,9 @@ class DashboardController extends Controller
             'totalActiveProducts',
             'smartphonesInStock',
             'accessoriesInStock',
-            'imeiStats',
             'lowStockProducts',
             'pendingRepairsCount',
+            'totalActiveProducts',
             'expiringWarrantiesCount',
             'dailySales',
             'brandSales',

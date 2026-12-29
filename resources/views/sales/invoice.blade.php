@@ -91,7 +91,7 @@
             <thead>
                 <tr>
                     <th style="width: 3%;">#</th>
-                    <th style="width: 35%;">Description of Goods / Serial & IMEI</th>
+                    <th style="width: 35%;">Description of Goods</th>
                     <th style="width: 10%;">HSN/SAC</th>
                     <th style="width: 5%;">Qty</th>
                     <th style="width: 10%;">Rate (₹)</th>
@@ -109,13 +109,6 @@
                             <div class="font-bold">{{ $item->product?->name }}</div>
                             @if($item->variant)
                                 <div style="font-size: 10px; color: #475569;">Variant: {{ $item->variant->name }}</div>
-                            @endif
-                            @if(!empty($item->imeis) && is_array($item->imeis))
-                                <div style="margin-top: 2px; font-size: 9.5px; font-family: monospace; color: #4338ca;">
-                                    @foreach($item->imeis as $im)
-                                        <span>[IMEI: {{ $im }}]</span>
-                                    @endforeach
-                                </div>
                             @endif
                             <div style="font-size: 9px; color: #64748b;">Warranty: {{ $item->warranty_months }} Months Standard Brand Warranty</div>
                         </td>
@@ -183,8 +176,8 @@
                 <td style="width: 65%; vertical-align: top; font-size: 9px;" class="p-2">
                     <strong>Terms & Conditions:</strong><br>
                     1. Goods once sold cannot be taken back unless approved under store exchange policy.<br>
-                    2. Warranty for all smartphones and serialized electronics is provided directly by respective manufacturer authorized service centers.<br>
-                    3. Retain this invoice copy and the device original box with matching IMEI for all manufacturer warranty claims.<br>
+                    2. Warranty for all smartphones and electronics is provided directly by respective manufacturer authorized service centers.<br>
+                    3. Retain this invoice copy and original box for all warranty claims.<br>
                     4. Disputes subject to Mumbai jurisdiction only.
                 </td>
                 <td style="width: 35%; text-align: center; vertical-align: bottom; height: 75px;" class="p-2">

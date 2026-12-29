@@ -77,11 +77,9 @@ Route::middleware(['auth'])->group(function () {
     // Products & Catalog
     Route::resource('products', ProductController::class);
 
-    // IMEI & Serial Number Tracking
-    Route::get('/imei', [ImeiController::class, 'index'])->name('imei.index');
-    Route::get('/imei/{id}', [ImeiController::class, 'show'])->name('imei.show');
-    Route::post('/imei', [ImeiController::class, 'store'])->name('imei.store');
-    Route::post('/imei/{id}/status', [ImeiController::class, 'updateStatus'])->name('imei.update-status');
+    // Legacy IMEI URLs redirect directly to Stock Overview (direct quantity selling)
+    Route::redirect('/imei', '/inventory')->name('imei.index');
+    Route::redirect('/imei/{id}', '/inventory')->name('imei.show');
 
     // Purchases & Suppliers
     Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
@@ -116,8 +114,8 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/repairs/{id}/items/{itemId}', [RepairJobController::class, 'removeItem'])->name('repairs.remove-item');
     Route::get('/repairs/{id}/print', [RepairJobController::class, 'print'])->name('repairs.print');
 
-    // Warranty Tracking
-    Route::get('/warranty', [WarrantyController::class, 'index'])->name('warranty.index');
+    // Legacy Warranty Tracking URL redirects to storefront
+    Route::redirect('/warranty', '/shop')->name('warranty.index');
 
     // Expenses & Accounting
     Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');

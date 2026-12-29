@@ -42,8 +42,7 @@
                         <th>Type</th>
                         <th>Available Qty</th>
                         <th>Cost Value (₹)</th>
-                        <th>Selling Value (₹)</th>
-                        <th class="text-right">IMEI List</th>
+                        <th class="text-right">Selling Value (₹)</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -58,7 +57,7 @@
                             <td>
                                 <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase
                                     {{ $b->product?->type === 'serialized' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-700' }}">
-                                    {{ $b->product?->type }}
+                                    {{ $b->product?->type === 'serialized' ? 'Smartphone' : ($b->product?->type === 'standard' ? 'Accessory' : $b->product?->type) }}
                                 </span>
                             </td>
                             <td>
@@ -68,20 +67,11 @@
                                 </span>
                             </td>
                             <td>₹{{ number_format(($b->product?->purchase_price ?? 0) * $b->quantity, 2) }}</td>
-                            <td class="font-bold text-slate-900">₹{{ number_format(($b->product?->selling_price ?? 0) * $b->quantity, 2) }}</td>
-                            <td class="text-right">
-                                @if($b->product?->isSerialized())
-                                    <a href="{{ route('imei.index', ['search' => $b->product?->name]) }}" class="px-2 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-medium">
-                                        View IMEIs &rarr;
-                                    </a>
-                                @else
-                                    <span class="text-slate-400">-</span>
-                                @endif
-                            </td>
+                            <td class="text-right font-bold text-slate-900">₹{{ number_format(($b->product?->selling_price ?? 0) * $b->quantity, 2) }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center py-8 text-slate-400">No stock balances found.</td>
+                            <td colspan="7" class="text-center py-8 text-slate-400">No stock balances found.</td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -14,7 +14,7 @@
                     {{ $currentBranch ? $currentBranch->name : 'All Branches' }}
                 </span>
             </h1>
-            <p class="text-xs text-slate-500">Live operational KPIs, IMEI tracking, and financial performance</p>
+            <p class="text-xs text-slate-500">Live operational KPIs, stock summary, and financial performance</p>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('pos.index') }}" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
@@ -69,14 +69,14 @@
         </div>
     </div>
 
-    <!-- Operational Split: Inventory & IMEI Status Counters -->
+    <!-- Operational Split: Inventory & Service Counters -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5">
         <!-- Stock Units Card -->
         <div class="bg-white rounded border border-slate-200 p-3 shadow-sm flex items-center justify-between">
             <div>
                 <div class="text-xs text-slate-500 font-medium">Smartphones In Stock</div>
-                <div class="text-xl font-bold text-slate-900 mt-0.5">{{ $smartphonesInStock }} <span class="text-xs font-normal text-slate-500">devices</span></div>
-                <div class="text-[11px] text-indigo-600 mt-0.5">Unique tracked IMEIs</div>
+                <div class="text-xl font-bold text-slate-900 mt-0.5">{{ $smartphonesInStock }} <span class="text-xs font-normal text-slate-500">units</span></div>
+                <div class="text-[11px] text-indigo-600 mt-0.5">Ready for direct sale</div>
             </div>
             <div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
@@ -107,52 +107,15 @@
             </div>
         </div>
 
-        <!-- Expiring Warranty Card -->
+        <!-- Active Catalog Card -->
         <div class="bg-white rounded border border-slate-200 p-3 shadow-sm flex items-center justify-between">
             <div>
-                <div class="text-xs text-slate-500 font-medium">Expiring Warranties</div>
-                <div class="text-xl font-bold text-slate-900 mt-0.5">{{ $expiringWarrantiesCount }} <span class="text-xs font-normal text-slate-500">devices</span></div>
-                <div class="text-[11px] text-amber-600 mt-0.5">Expiring in next 30 days</div>
+                <div class="text-xs text-slate-500 font-medium">Active Store Products</div>
+                <div class="text-xl font-bold text-slate-900 mt-0.5">{{ $totalActiveProducts }} <span class="text-xs font-normal text-slate-500">models</span></div>
+                <div class="text-[11px] text-amber-600 mt-0.5">Live on storefront &amp; POS</div>
             </div>
             <div class="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
-        </div>
-    </div>
-
-    <!-- IMEI Lifecycle Traceability Status Bar -->
-    <div class="bg-slate-900 text-white rounded p-3 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-            <div class="text-xs font-semibold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                <span>IMEI Lifecycle Registry Overview</span>
-            </div>
-            <a href="{{ route('imei.index') }}" class="text-[11px] text-indigo-400 hover:text-indigo-300 font-medium">View Full Registry &rarr;</a>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center text-xs">
-            <div class="bg-slate-800 rounded p-1.5 border border-slate-700">
-                <div class="text-slate-400 text-[10px]">Total IMEIs</div>
-                <div class="font-bold text-white text-sm mt-0.5">{{ $imeiStats['total'] }}</div>
-            </div>
-            <div class="bg-slate-800 rounded p-1.5 border border-emerald-900/50">
-                <div class="text-emerald-400 text-[10px]">In Stock</div>
-                <div class="font-bold text-emerald-400 text-sm mt-0.5">{{ $imeiStats['in_stock'] }}</div>
-            </div>
-            <div class="bg-slate-800 rounded p-1.5 border border-blue-900/50">
-                <div class="text-blue-400 text-[10px]">Sold</div>
-                <div class="font-bold text-blue-400 text-sm mt-0.5">{{ $imeiStats['sold'] }}</div>
-            </div>
-            <div class="bg-slate-800 rounded p-1.5 border border-amber-900/50">
-                <div class="text-amber-400 text-[10px]">Reserved</div>
-                <div class="font-bold text-amber-400 text-sm mt-0.5">{{ $imeiStats['reserved'] }}</div>
-            </div>
-            <div class="bg-slate-800 rounded p-1.5 border border-rose-900/50">
-                <div class="text-rose-400 text-[10px]">Under Repair</div>
-                <div class="font-bold text-rose-400 text-sm mt-0.5">{{ $imeiStats['under_repair'] }}</div>
-            </div>
-            <div class="bg-slate-800 rounded p-1.5 border border-slate-700">
-                <div class="text-slate-400 text-[10px]">Damaged / Loss</div>
-                <div class="font-bold text-slate-300 text-sm mt-0.5">{{ $imeiStats['damaged'] }}</div>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
             </div>
         </div>
     </div>

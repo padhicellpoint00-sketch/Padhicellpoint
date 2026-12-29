@@ -7,7 +7,7 @@
     <div class="flex items-center justify-between pb-2 border-b border-slate-200">
         <div>
             <h1 class="text-base font-bold text-slate-900 tracking-tight">Create Purchase Order / Goods Receipt Note (GRN)</h1>
-            <p class="text-xs text-slate-500">Record distributor invoice, update stock balances, and register smartphone IMEIs</p>
+            <p class="text-xs text-slate-500">Record distributor invoice and update branch stock balances</p>
         </div>
         <a href="{{ route('purchases.index') }}" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium">&larr; Back to Purchases</a>
     </div>
@@ -50,7 +50,7 @@
         <!-- Purchase Line Items -->
         <div>
             <div class="flex items-center justify-between pb-1 border-b border-slate-100 mb-2">
-                <h3 class="font-bold text-slate-800 uppercase tracking-wider text-[11px]">2. Purchased Products & Serialized IMEIs</h3>
+                <h3 class="font-bold text-slate-800 uppercase tracking-wider text-[11px]">2. Purchased Products &amp; Stock Quantities</h3>
                 <button type="button" @click="addItem()" class="px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold text-xs">
                     + Add Product Row
                 </button>
@@ -65,8 +65,8 @@
                                 <select :name="'items['+idx+'][product_id]'" x-model="item.product_id" @change="onProductSelect(idx)" required class="w-full px-2 py-1 rounded bg-white border border-slate-300 text-xs">
                                     <option value="">-- Choose Product --</option>
                                     @foreach($products as $prod)
-                                        <option value="{{ $prod->id }}" data-cost="{{ $prod->purchase_price }}" data-serialized="{{ $prod->isSerialized() ? '1' : '0' }}">
-                                            {{ $prod->name }} [{{ $prod->isSerialized() ? 'Serialized' : 'Standard' }}]
+                                        <option value="{{ $prod->id }}" data-cost="{{ $prod->purchase_price }}">
+                                            {{ $prod->name }}
                                         </option>
                                     @endforeach
                                 </select>
@@ -86,21 +86,6 @@
                                 </div>
                                 <button type="button" @click="removeItem(idx)" class="text-rose-600 hover:text-rose-800 text-xs font-semibold">Remove</button>
                             </div>
-                        </div>
-
-                        <!-- IMEI Textarea if serialized -->
-                        <div x-show="item.is_serialized">
-                            <label class="block text-[10px] text-indigo-700 font-medium mb-0.5 flex items-center justify-between">
-                                <span>Scan / Paste IMEIs (1 per line or comma-separated) *</span>
-                                <span class="text-[9px] text-slate-500" x-text="'Required count: ' + item.quantity"></span>
-                            </label>
-                            <textarea
-                                :name="'items['+idx+'][imeis]'"
-                                x-model="item.imeis"
-                                rows="2"
-                                placeholder="Scan barcodes or paste IMEIs here (e.g. 356789101234567)"
-                                class="w-full px-2.5 py-1.5 rounded bg-white border border-indigo-200 font-mono text-[11px] text-slate-800 placeholder-slate-400"
-                            ></textarea>
                         </div>
                     </div>
                 </template>
@@ -163,11 +148,11 @@
 function purchaseForm() {
     return {
         items: [
-            { product_id: '', quantity: 1, unit_cost: 0, is_serialized: false, imeis: '' }
+            { product_id: '', quantity: 1, unit_cost: 0 }
         ],
 
         addItem() {
-            this.items.push({ product_id: '', quantity: 1, unit_cost: 0, is_serialized: false, imeis: '' });
+            this.items.push({ product_id: '', quantity: 1, unit_cost: 0 });
         },
 
         removeItem(idx) {
@@ -181,7 +166,6 @@ function purchaseForm() {
             const opt = select.options[select.selectedIndex];
             if (opt) {
                 this.items[idx].unit_cost = opt.dataset.cost ? parseFloat(opt.dataset.cost) : 0;
-                this.items[idx].is_serialized = opt.dataset.serialized === '1';
             }
         },
 

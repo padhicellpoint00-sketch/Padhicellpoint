@@ -59,13 +59,13 @@
     <!-- Items Table -->
     <div class="bg-white rounded border border-slate-200 shadow-sm overflow-hidden text-xs">
         <div class="p-2.5 bg-slate-50 border-b border-slate-200 font-bold text-slate-800 uppercase tracking-wider text-[11px]">
-            Billed Products & Serialized IMEIs
+            Billed Products
         </div>
         <table class="w-full text-left compact-table">
             <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
                 <tr>
                     <th>#</th>
-                    <th>Product & Serial / IMEI Details</th>
+                    <th>Product Details</th>
                     <th>HSN</th>
                     <th>Qty</th>
                     <th>Unit Rate</th>
@@ -82,16 +82,6 @@
                             <div class="font-bold text-slate-900">{{ $item->product?->name }}</div>
                             @if($item->variant)
                                 <div class="text-[11px] text-slate-500 font-medium">{{ $item->variant->name }}</div>
-                            @endif
-                            @if(!empty($item->imeis) && is_array($item->imeis))
-                                <div class="mt-1 flex flex-wrap gap-1">
-                                    @foreach($item->imeis as $im)
-                                        <a href="{{ route('imei.index', ['search' => $im]) }}" class="inline-flex items-center gap-1 font-mono text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-                                            <span>IMEI: {{ $im }}</span>
-                                        </a>
-                                    @endforeach
-                                </div>
                             @endif
                         </td>
                         <td class="font-mono text-slate-500">{{ $item->product?->hsn_code ?? '85171300' }}</td>

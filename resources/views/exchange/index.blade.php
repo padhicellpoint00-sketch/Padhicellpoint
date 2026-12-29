@@ -41,7 +41,7 @@
                 <table class="w-full text-left compact-table">
                     <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
                         <tr>
-                            <th>Pre-Owned Model & IMEI</th>
+                            <th>Pre-Owned Model</th>
                             <th>Condition Grading</th>
                             <th>Trade-In Cost</th>
                             <th>Refurbish / Repair Cost</th>
@@ -55,7 +55,6 @@
                             <tr class="hover:bg-slate-50/80 transition">
                                 <td>
                                     <div class="font-bold text-slate-900">{{ $ud->brand }} {{ $ud->model }}</div>
-                                    <div class="text-[10px] text-slate-500 font-mono">IMEI: {{ $ud->imei1 }}</div>
                                 </td>
                                 <td>
                                     <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase
@@ -108,7 +107,7 @@
                         <tr>
                             <th>Date</th>
                             <th>Customer</th>
-                            <th>Exchanged Device & IMEI</th>
+                            <th>Exchanged Device</th>
                             <th>Screen / Battery / Body</th>
                             <th>Approved Value</th>
                             <th>Status</th>
@@ -125,7 +124,6 @@
                                 </td>
                                 <td>
                                     <div class="font-bold text-slate-900">{{ $ex->old_brand }} {{ $ex->old_model }}</div>
-                                    <div class="text-[10px] text-slate-500 font-mono">IMEI: {{ $ex->imei1 }}</div>
                                 </td>
                                 <td>
                                     <div class="text-[10px] text-slate-600">Screen: {{ $ex->condition_screen }}</div>
@@ -166,8 +164,7 @@
             <form :action="'{{ url('exchange/used-device') }}/' + (selectedDevice ? selectedDevice.id : '')" method="POST" class="space-y-3">
                 @csrf
                 <div>
-                    <div class="text-slate-500 mb-0.5">Model: <strong class="text-slate-900" x-text="selectedDevice ? selectedDevice.brand + ' ' + selectedDevice.model : ''"></strong></div>
-                    <div class="text-slate-500 mb-2">IMEI: <span class="font-mono" x-text="selectedDevice ? selectedDevice.imei1 : ''"></span></div>
+                    <div class="text-slate-500 mb-2">Model: <strong class="text-slate-900" x-text="selectedDevice ? selectedDevice.brand + ' ' + selectedDevice.model : ''"></strong></div>
                 </div>
 
                 <div>

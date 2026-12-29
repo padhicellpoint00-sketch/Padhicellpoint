@@ -110,14 +110,10 @@
                             <option value="Other">Other Brand</option>
                         </select>
                     </div>
-                    <div>
+                    <div class="sm:col-span-2">
                         <label class="block text-xs font-bold text-[#0F1111] mb-1">Model &amp; Storage *</label>
                         <input type="text" name="old_model" value="{{ old('old_model') }}" required placeholder="e.g. iPhone 14 128GB" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
                         @error('old_model') <span class="text-[11px] text-[#CC0C39]">{{ $message }}</span> @enderror
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#0F1111] mb-1">IMEI Number (Optional)</label>
-                        <input type="text" name="imei1" value="{{ old('imei1') }}" maxlength="25" placeholder="Dial *#06#" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
                     </div>
                 </div>
 
@@ -195,7 +191,7 @@
                             ₹<span x-text="formatRs(estimate)"></span>
                         </div>
                         <p class="text-[11px] text-[#565959] mt-1">
-                            Subject to quick 5-minute physical &amp; IMEI verification in-store or at pickup.
+                            Subject to quick 5-minute physical condition check in-store or at pickup.
                         </p>
                     </div>
 

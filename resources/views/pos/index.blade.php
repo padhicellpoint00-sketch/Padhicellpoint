@@ -16,7 +16,7 @@
                     x-model="searchQuery"
                     @input.debounce.250ms="searchProducts()"
                     @keydown.enter.prevent="handleBarcodeScan()"
-                    placeholder="Scan Barcode / Serial / IMEI or search product name..."
+                    placeholder="Scan Barcode / SKU or search product name..."
                     class="w-full pl-8 pr-3 py-1.5 rounded bg-slate-800 border border-slate-700 text-white placeholder-slate-400 text-xs focus:outline-none focus:border-indigo-500"
                     autofocus
                 >
@@ -65,8 +65,8 @@
                             <div class="flex items-center justify-between gap-1 mb-1">
                                 <span
                                     class="text-[9px] font-semibold px-1 rounded uppercase tracking-wider"
-                                    :class="p.is_serialized ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-slate-100 text-slate-600'"
-                                    x-text="p.is_serialized ? 'Serialized' : p.type"
+                                    :class="p.type === 'serialized' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-slate-100 text-slate-600'"
+                                    x-text="p.type === 'serialized' ? 'Smartphone' : p.type"
                                 ></span>
                                 <span
                                     class="text-[10px] font-bold"
@@ -122,7 +122,7 @@
                         <option value="">No trade-in applied</option>
                         @foreach($approvedExchanges as $ex)
                             <option value="{{ $ex->id }}" data-value="{{ $ex->approved_value }}">
-                                {{ $ex->old_brand }} {{ $ex->old_model }} (IMEI: {{ substr($ex->imei1, -6) }}) - ₹{{ number_format($ex->approved_value, 2) }}
+                                {{ $ex->old_brand }} {{ $ex->old_model }} - ₹{{ number_format($ex->approved_value, 2) }}
                             </option>
                         @endforeach
                     </select>
@@ -163,19 +163,7 @@
                             <span class="px-2.5 py-0.5 font-medium" x-text="item.quantity"></span>
                             <button @click="changeQty(idx, 1)" class="px-2 py-0.5 bg-slate-50 hover:bg-slate-100 text-slate-600 font-bold">+</button>
                         </div>
-
-                        <!-- Serialized device IMEI Selection -->
-                        <div x-show="item.is_serialized" class="flex-1 ml-2">
-                            <select
-                                x-model="item.selectedImei"
-                                class="w-full text-[11px] py-1 px-1.5 rounded bg-amber-50 border border-amber-200 text-amber-900 focus:ring-0"
-                            >
-                                <option value="">-- Choose IMEI --</option>
-                                <template x-for="im in item.available_imeis" :key="im">
-                                    <option :value="im" x-text="'IMEI: ' + im"></option>
-                                </template>
-                            </select>
-                        </div>
+                        <span class="text-[10px] text-emerald-700 font-medium">Direct Qty Sale</span>
                     </div>
                 </div>
             </template>
@@ -292,14 +280,7 @@ function posApp() {
 
                 const res = await fetch(`{{ route('pos.search') }}?${params.toString()}`);
                 const data = await res.json();
-
-                if (data.matched_imei) {
-                    // Exact scan of IMEI! Automatically add product and pick this IMEI!
-                    this.addToCartWithImei(data.product, data.imei);
-                    this.searchQuery = '';
-                } else {
-                    this.products = data;
-                }
+                this.products = Array.isArray(data) ? data : [];
             } catch (err) {
                 console.error(err);
             } finally {
@@ -312,7 +293,7 @@ function posApp() {
         },
 
         addToCart(product) {
-            const existing = this.cart.find(i => i.id === product.id && !i.is_serialized);
+            const existing = this.cart.find(i => i.id === product.id);
             if (existing) {
                 existing.quantity++;
             } else {
@@ -322,32 +303,12 @@ function posApp() {
                     unit_price: product.selling_price,
                     gst_rate: product.gst_rate,
                     quantity: 1,
-                    is_serialized: product.is_serialized,
-                    available_imeis: product.available_imeis || [],
-                    selectedImei: (product.available_imeis && product.available_imeis.length > 0) ? product.available_imeis[0] : '',
                 });
             }
         },
 
-        addToCartWithImei(product, imei) {
-            this.cart.push({
-                id: product.id,
-                name: product.name,
-                unit_price: product.price,
-                gst_rate: product.gst_rate,
-                quantity: 1,
-                is_serialized: true,
-                available_imeis: [imei],
-                selectedImei: imei,
-            });
-        },
-
         changeQty(idx, delta) {
             const item = this.cart[idx];
-            if (item.is_serialized && delta > 0) {
-                alert('For serialized devices, each unit requires unique IMEI assignment. Please add another item row.');
-                return;
-            }
             item.quantity += delta;
             if (item.quantity <= 0) {
                 this.cart.splice(idx, 1);
@@ -381,14 +342,6 @@ function posApp() {
         },
 
         async submitCheckout() {
-            // Verify serialized items have IMEIs picked
-            for (let item of this.cart) {
-                if (item.is_serialized && !item.selectedImei) {
-                    alert(`Please select an available IMEI for '${item.name}'`);
-                    return;
-                }
-            }
-
             this.isSubmitting = true;
 
             const payload = {
@@ -403,7 +356,6 @@ function posApp() {
                     quantity: item.quantity,
                     unit_price: item.unit_price,
                     discount: 0,
-                    imeis: item.is_serialized ? [item.selectedImei] : [],
                 }))
             };
 

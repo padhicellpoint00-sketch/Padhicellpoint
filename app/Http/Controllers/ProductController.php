@@ -2,15 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Branch;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\StockBalance;
+use App\Services\InventoryService;
+use App\Services\StorefrontCatalogService;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 
 class ProductController extends Controller
 {
+    public function __construct(protected InventoryService $inventoryService) {}
     public function index(Request $request)
     {
         $branchId = session('active_branch_id');
@@ -81,15 +86,21 @@ class ProductController extends Controller
             'unit' => 'nullable|string|max:20',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'is_featured' => 'nullable|boolean',
+            'stock_quantity' => 'nullable|integer|min:0',
         ]);
 
-        unset($validated['image']);
+        $stockQty = $request->filled('stock_quantity') ? (int) $request->input('stock_quantity') : null;
+        unset($validated['image'], $validated['stock_quantity']);
         if ($request->hasFile('image')) {
             $validated['image_path'] = $this->encodeUploadedImage($request->file('image'));
         }
         $validated['is_featured'] = $request->boolean('is_featured');
 
         $product = Product::create($validated);
+
+        if ($stockQty !== null && $stockQty > 0) {
+            $this->syncBranchStock($product, $stockQty);
+        }
 
         // Check if variants were submitted
         if ($request->has('variants') && is_array($request->variants)) {
@@ -109,6 +120,8 @@ class ProductController extends Controller
             }
         }
 
+        StorefrontCatalogService::bustCache();
+
         return redirect()->route('products.index')->with('success', 'Product created successfully.');
     }
 
@@ -116,8 +129,9 @@ class ProductController extends Controller
     {
         $categories = Category::where('is_active', true)->get();
         $brands = Brand::where('is_active', true)->get();
+        $currentStock = $product->totalStockForBranch($this->resolveActiveBranchId($product->tenant_id));
 
-        return view('products.edit', compact('product', 'categories', 'brands'));
+        return view('products.edit', compact('product', 'categories', 'brands', 'currentStock'));
     }
 
     public function update(Request $request, Product $product)
@@ -149,9 +163,11 @@ class ProductController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'remove_image' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
+            'stock_quantity' => 'nullable|integer|min:0',
         ]);
 
-        unset($validated['image'], $validated['remove_image']);
+        $stockQty = $request->filled('stock_quantity') ? (int) $request->input('stock_quantity') : null;
+        unset($validated['image'], $validated['remove_image'], $validated['stock_quantity']);
         if ($request->boolean('remove_image')) {
             $validated['image_path'] = null;
         }
@@ -162,13 +178,94 @@ class ProductController extends Controller
 
         $product->update($validated);
 
+        if ($stockQty !== null) {
+            $this->syncBranchStock($product, $stockQty);
+        }
+
+        StorefrontCatalogService::bustCache();
+
         return redirect()->route('products.index')->with('success', 'Product updated successfully.');
     }
 
     public function destroy(Product $product)
     {
         $product->delete();
+        StorefrontCatalogService::bustCache();
         return redirect()->route('products.index')->with('success', 'Product deleted successfully.');
+    }
+
+    private function resolveActiveBranchId(?int $tenantId = null): int
+    {
+        $branchId = session('active_branch_id', auth()->user()?->branch_id);
+        if ($branchId) {
+            return (int) $branchId;
+        }
+
+        return (int) (Branch::withoutGlobalScope('tenant')
+            ->when($tenantId, fn($q) => $q->where('tenant_id', $tenantId))
+            ->where('is_active', true)
+            ->value('id') ?? 1);
+    }
+
+    /**
+     * Synchronize the active branch stock balance directly from Product create/edit forms.
+     */
+    private function syncBranchStock(Product $product, int $targetQty): void
+    {
+        if ($product->type === 'service') {
+            return;
+        }
+
+        $branchId = $this->resolveActiveBranchId($product->tenant_id);
+        $currentQty = $product->totalStockForBranch($branchId);
+        $diff = $targetQty - $currentQty;
+
+        if ($diff === 0) {
+            return;
+        }
+
+        if ($diff > 0) {
+            $this->inventoryService->adjustStock(
+                (int) $product->tenant_id,
+                $branchId,
+                $product->id,
+                null,
+                $diff,
+                'adjustment',
+                'Product',
+                $product->id,
+                'Direct stock quantity updated from catalog'
+            );
+            return;
+        }
+
+        $toDeduct = abs($diff);
+        $balances = StockBalance::withoutGlobalScope('tenant')
+            ->where('tenant_id', $product->tenant_id)
+            ->where('branch_id', $branchId)
+            ->where('product_id', $product->id)
+            ->where('quantity', '>', 0)
+            ->orderByRaw('CASE WHEN variant_id IS NULL THEN 0 ELSE 1 END')
+            ->get();
+
+        foreach ($balances as $balance) {
+            if ($toDeduct <= 0) {
+                break;
+            }
+            $take = min($toDeduct, (int) $balance->quantity);
+            $this->inventoryService->adjustStock(
+                (int) $product->tenant_id,
+                $branchId,
+                $product->id,
+                $balance->variant_id,
+                -$take,
+                'adjustment',
+                'Product',
+                $product->id,
+                'Direct stock quantity reduced from catalog'
+            );
+            $toDeduct -= $take;
+        }
     }
 
     /**

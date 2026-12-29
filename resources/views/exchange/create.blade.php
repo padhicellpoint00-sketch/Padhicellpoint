@@ -53,18 +53,14 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2 mt-2">
+            <div class="grid grid-cols-2 gap-3 mt-2">
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Primary IMEI *</label>
-                    <input type="text" name="imei1" required placeholder="15-digit IMEI" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 font-mono text-xs">
-                </div>
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Secondary IMEI</label>
-                    <input type="text" name="imei2" placeholder="Optional IMEI 2" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 font-mono text-xs">
-                </div>
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Serial Number</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Serial Number (Optional)</label>
                     <input type="text" name="serial_number" placeholder="Optional S/N" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 font-mono text-xs">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Box / Accessories</label>
+                    <input type="text" name="accessories_received" placeholder="e.g. Original Box, Charger" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 text-xs">
                 </div>
             </div>
         </div>

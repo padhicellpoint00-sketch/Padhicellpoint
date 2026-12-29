@@ -38,7 +38,6 @@
                     <li><a href="{{ route('shop.repair') }}" class="hover:underline">Book Mobile Repair</a></li>
                     <li><a href="{{ route('shop.repair.track') }}" class="hover:underline">Track Repair Ticket</a></li>
                     <li><a href="{{ route('shop.orders') }}" class="hover:underline">Your Orders</a></li>
-                    <li><a href="{{ route('warranty.index') }}" target="_blank" class="hover:underline">IMEI Warranty Check</a></li>
                 </ul>
             </div>
 

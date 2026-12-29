@@ -438,7 +438,7 @@
                         <div class="flex items-baseline justify-between gap-3">
                             <div>
                                 <h2 class="font-display font-bold text-base sm:text-xl text-[#0F1111]">Certified Used &amp; Refurbished Mobiles</h2>
-                                <p class="text-[11px] sm:text-xs text-[#565959]">Quality-tested pre-owned smartphones with IMEI verification</p>
+                                <p class="text-[11px] sm:text-xs text-[#565959]">Quality-tested pre-owned smartphones with store warranty</p>
                             </div>
                             <a href="{{ route('shop.used') }}" class="text-xs font-semibold text-[#007185] hover:underline whitespace-nowrap shrink-0">
                                 View all &rsaquo;

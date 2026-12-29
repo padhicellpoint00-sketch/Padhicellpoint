@@ -43,8 +43,8 @@
             <div>
                 <select name="type" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 text-xs focus:bg-white focus:outline-none focus:border-indigo-500">
                     <option value="">All Types</option>
-                    <option value="serialized" {{ request('type') === 'serialized' ? 'selected' : '' }}>Serialized (Smartphones)</option>
-                    <option value="standard" {{ request('type') === 'standard' ? 'selected' : '' }}>Standard (Accessories)</option>
+                    <option value="serialized" {{ request('type') === 'serialized' ? 'selected' : '' }}>Smartphones</option>
+                    <option value="standard" {{ request('type') === 'standard' ? 'selected' : '' }}>Accessories</option>
                     <option value="service" {{ request('type') === 'service' ? 'selected' : '' }}>Service / Labor</option>
                     <option value="bundle" {{ request('type') === 'bundle' ? 'selected' : '' }}>Combo Bundle</option>
                 </select>
@@ -104,7 +104,7 @@
                                     {{ $p->type === 'standard' ? 'bg-emerald-100 text-emerald-700' : '' }}
                                     {{ $p->type === 'service' ? 'bg-rose-100 text-rose-700' : '' }}
                                     {{ $p->type === 'bundle' ? 'bg-amber-100 text-amber-700' : '' }}">
-                                    {{ $p->type }}
+                                    {{ $p->type === 'serialized' ? 'Smartphone' : ($p->type === 'standard' ? 'Accessory' : $p->type) }}
                                 </span>
                             </td>
                             <td class="font-mono text-slate-500">{{ $p->hsn_code }}</td>

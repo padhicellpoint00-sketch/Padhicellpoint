@@ -6,7 +6,6 @@ use App\Models\Branch;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\ExchangeTransaction;
-use App\Models\ImeiRecord;
 use App\Models\Product;
 use App\Services\SaleService;
 use Exception;
@@ -36,79 +35,41 @@ class PosController extends Controller
     }
 
     /**
-     * API endpoint for fast product & barcode & IMEI search.
+     * API endpoint for fast product & barcode search (direct quantity selling).
      */
     public function searchProducts(Request $request)
     {
         $branchId = session('active_branch_id', auth()->user()?->branch_id) ?: Branch::first()?->id ?? 1;
-        $tenantId = session('active_tenant_id', auth()->user()?->tenant_id) ?? Branch::find($branchId)?->tenant_id ?? 1;
         $query = trim($request->input('q', ''));
         $categoryId = $request->input('category_id');
-
-        // Check if query exactly matches an in-stock IMEI
-        if (!empty($query)) {
-            $directImei = ImeiRecord::where('branch_id', $branchId)
-                ->where('status', 'in_stock')
-                ->where(function ($q) use ($query) {
-                    $q->where('imei1', $query)
-                      ->orWhere('imei2', $query)
-                      ->orWhere('serial_number', $query);
-                })
-                ->with(['product', 'variant'])
-                ->first();
-
-            if ($directImei && $directImei->product) {
-                return response()->json([
-                    'matched_imei' => true,
-                    'imei' => $directImei->imei1,
-                    'product' => [
-                        'id' => $directImei->product->id,
-                        'name' => $directImei->product->name,
-                        'variant_id' => $directImei->variant_id,
-                        'variant_name' => $directImei->variant?->name,
-                        'price' => (float) ($directImei->variant?->selling_price ?: $directImei->product->selling_price),
-                        'gst_rate' => (float) $directImei->product->gst_rate,
-                        'is_serialized' => true,
-                        'available_imeis' => [$directImei->imei1],
-                    ],
-                ]);
-            }
-        }
 
         $products = Product::with(['variants', 'brand', 'category'])
             ->where('is_active', true)
             ->when($categoryId, fn($q) => $q->where('category_id', $categoryId))
             ->when($query, function ($q) use ($query) {
-                $q->where('name', 'like', "%{$query}%")
-                  ->orWhere('barcode', $query)
-                  ->orWhere('sku', 'like', "%{$query}%")
-                  ->orWhere('code', 'like', "%{$query}%");
+                $q->where(function ($sub) use ($query) {
+                    $sub->where('name', 'like', "%{$query}%")
+                        ->orWhere('barcode', $query)
+                        ->orWhere('sku', 'like', "%{$query}%")
+                        ->orWhere('code', 'like', "%{$query}%");
+                });
             })
             ->take(30)
             ->get();
 
         $result = $products->map(function ($p) use ($branchId) {
-            $availableImeis = [];
-            if ($p->isSerialized()) {
-                $availableImeis = ImeiRecord::where('branch_id', $branchId)
-                    ->where('product_id', $p->id)
-                    ->where('status', 'in_stock')
-                    ->pluck('imei1')
-                    ->toArray();
-            }
-
             return [
                 'id' => $p->id,
                 'name' => $p->name,
                 'code' => $p->code,
                 'barcode' => $p->barcode,
                 'type' => $p->type,
-                'is_serialized' => $p->isSerialized(),
+                'is_serialized' => false,
                 'selling_price' => (float) $p->selling_price,
                 'mrp' => (float) $p->mrp,
                 'gst_rate' => (float) $p->gst_rate,
                 'stock' => $p->totalStockForBranch($branchId),
-                'available_imeis' => $availableImeis,
+                'available_imeis' => [],
                 'variants' => $p->variants->map(fn($v) => [
                     'id' => $v->id,
                     'name' => $v->name,

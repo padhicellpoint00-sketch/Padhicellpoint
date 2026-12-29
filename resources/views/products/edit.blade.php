@@ -38,8 +38,8 @@
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1">Product Type *</label>
                     <select name="type" required class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 text-xs">
-                        <option value="serialized" {{ $product->type === 'serialized' ? 'selected' : '' }}>Serialized (IMEI)</option>
-                        <option value="standard" {{ $product->type === 'standard' ? 'selected' : '' }}>Standard (Accessories)</option>
+                        <option value="serialized" {{ $product->type === 'serialized' ? 'selected' : '' }}>Smartphone / Mobile Device</option>
+                        <option value="standard" {{ $product->type === 'standard' ? 'selected' : '' }}>Accessory / Gadget</option>
                         <option value="service" {{ $product->type === 'service' ? 'selected' : '' }}>Service / Labor</option>
                         <option value="bundle" {{ $product->type === 'bundle' ? 'selected' : '' }}>Combo Bundle</option>
                     </select>
@@ -126,7 +126,11 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mt-3">
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 mt-3">
+                <div>
+                    <label class="block font-semibold text-indigo-700 mb-1">Stock Quantity *</label>
+                    <input type="number" name="stock_quantity" value="{{ old('stock_quantity', $currentStock ?? 0) }}" min="0" required class="w-full px-2.5 py-1.5 rounded bg-indigo-50/50 border border-indigo-300 text-xs font-bold text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-500">
+                </div>
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1">HSN Code</label>
                     <input type="text" name="hsn_code" value="{{ old('hsn_code', $product->hsn_code) }}" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 text-xs">

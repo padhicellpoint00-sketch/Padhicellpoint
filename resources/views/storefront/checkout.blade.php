@@ -84,7 +84,7 @@
                         <input type="radio" name="payment_method" value="store_pickup" class="mt-0.5">
                         <div>
                             <div class="text-xs sm:text-sm font-bold text-[#0F1111]">Pay &amp; Pick Up at Store (Andheri / Bandra)</div>
-                            <div class="text-[11px] text-[#565959]">Reserve stock now and collect with instant IMEI check &amp; GST invoice.</div>
+                            <div class="text-[11px] text-[#565959]">Reserve stock now and collect with instant GST invoice.</div>
                         </div>
                     </label>
                 </div>
