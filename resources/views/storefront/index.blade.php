@@ -278,45 +278,48 @@
                 </div>
             </section>
 
-            <!-- Shop by Category Quick Cards -->
-            <section class="py-6 border-b border-gray-200 bg-white">
-                <div class="max-w-7xl mx-auto px-3 sm:px-4 space-y-4">
-                    <h2 class="font-display font-bold text-lg sm:text-xl text-[#0F1111]">Shop by Category</h2>
+            <!-- Shop by Category Quick Cards (Single Horizontal Line) -->
+            <section class="py-4 border-b border-gray-200 bg-white">
+                <div class="max-w-7xl mx-auto px-3 sm:px-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-display font-bold text-base sm:text-lg text-[#0F1111]">Shop by Category</h2>
+                        <span class="text-[11px] text-[#565959] lg:hidden">Swipe &rarr;</span>
+                    </div>
 
-                    <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3">
-                        <a href="{{ route('shop.index', ['category' => 'smartphones']) }}" class="amz-card p-3 text-center hover:border-[#007185] space-y-2">
-                            <img src="{{ asset('images/featured-desert-dual.jpg') }}" alt="Smartphones" class="h-14 sm:h-16 mx-auto object-contain" loading="lazy">
-                            <span class="text-[11px] sm:text-xs font-semibold text-[#0F1111] block truncate">Smartphones</span>
+                    <div class="flex items-stretch gap-2.5 overflow-x-auto scrollbar-none pb-1 lg:grid lg:grid-cols-7 lg:gap-3 lg:overflow-visible">
+                        <a href="{{ route('shop.index', ['category' => 'smartphones']) }}" class="amz-card w-24 shrink-0 lg:w-auto p-2.5 text-center hover:border-[#007185] space-y-1.5">
+                            <img src="{{ asset('images/featured-desert-dual.jpg') }}" alt="Smartphones" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy">
+                            <span class="text-[11px] font-semibold text-[#0F1111] block truncate">Smartphones</span>
                         </a>
 
-                        <a href="{{ route('shop.index', ['brand' => 'apple']) }}" class="amz-card p-3 text-center hover:border-[#007185] space-y-2">
-                            <img src="{{ asset('images/hero-dual-phones.jpg') }}" alt="Apple Products" class="h-14 sm:h-16 mx-auto object-contain" loading="lazy">
-                            <span class="text-[11px] sm:text-xs font-semibold text-[#0F1111] block truncate">Apple Store</span>
+                        <a href="{{ route('shop.index', ['brand' => 'apple']) }}" class="amz-card w-24 shrink-0 lg:w-auto p-2.5 text-center hover:border-[#007185] space-y-1.5">
+                            <img src="{{ asset('images/hero-dual-phones.jpg') }}" alt="Apple Products" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy">
+                            <span class="text-[11px] font-semibold text-[#0F1111] block truncate">Apple Store</span>
                         </a>
 
-                        <a href="{{ route('shop.index', ['brand' => 'samsung']) }}" class="amz-card p-3 text-center hover:border-[#007185] space-y-2">
-                            <img src="{{ asset('images/featured-iphone-3d.jpg') }}" alt="Samsung Smartphones" class="h-14 sm:h-16 mx-auto object-contain" loading="lazy">
-                            <span class="text-[11px] sm:text-xs font-semibold text-[#0F1111] block truncate">Samsung</span>
+                        <a href="{{ route('shop.index', ['brand' => 'samsung']) }}" class="amz-card w-24 shrink-0 lg:w-auto p-2.5 text-center hover:border-[#007185] space-y-1.5">
+                            <img src="{{ asset('images/featured-iphone-3d.jpg') }}" alt="Samsung Smartphones" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy">
+                            <span class="text-[11px] font-semibold text-[#0F1111] block truncate">Samsung</span>
                         </a>
 
-                        <a href="{{ route('shop.index', ['brand' => 'oneplus']) }}" class="amz-card p-3 text-center hover:border-[#007185] space-y-2">
-                            <img src="{{ asset('images/oneplus-studio.jpg') }}" alt="OnePlus Smartphones" class="h-14 sm:h-16 mx-auto object-contain" loading="lazy">
-                            <span class="text-[11px] sm:text-xs font-semibold text-[#0F1111] block truncate">OnePlus 5G</span>
+                        <a href="{{ route('shop.index', ['brand' => 'oneplus']) }}" class="amz-card w-24 shrink-0 lg:w-auto p-2.5 text-center hover:border-[#007185] space-y-1.5">
+                            <img src="{{ asset('images/oneplus-studio.jpg') }}" alt="OnePlus Smartphones" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy">
+                            <span class="text-[11px] font-semibold text-[#0F1111] block truncate">OnePlus 5G</span>
                         </a>
 
-                        <a href="{{ route('shop.index', ['category' => 'wearables']) }}" class="amz-card p-3 text-center hover:border-[#007185] space-y-2">
-                            <img src="{{ asset('images/smartwatch-studio.jpg') }}" alt="Smart Watches" class="h-14 sm:h-16 mx-auto object-contain" loading="lazy">
-                            <span class="text-[11px] sm:text-xs font-semibold text-[#0F1111] block truncate">Smart Watches</span>
+                        <a href="{{ route('shop.index', ['category' => 'wearables']) }}" class="amz-card w-24 shrink-0 lg:w-auto p-2.5 text-center hover:border-[#007185] space-y-1.5">
+                            <img src="{{ asset('images/smartwatch-studio.jpg') }}" alt="Smart Watches" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy">
+                            <span class="text-[11px] font-semibold text-[#0F1111] block truncate">Smart Watches</span>
                         </a>
 
-                        <a href="{{ route('shop.index', ['category' => 'accessories']) }}" class="amz-card p-3 text-center hover:border-[#007185] space-y-2">
-                            <img src="{{ asset('images/earbuds-3d.jpg') }}" alt="Audio & Accessories" class="h-14 sm:h-16 mx-auto object-contain" loading="lazy">
-                            <span class="text-[11px] sm:text-xs font-semibold text-[#0F1111] block truncate">Audio &amp; Gear</span>
+                        <a href="{{ route('shop.index', ['category' => 'accessories']) }}" class="amz-card w-24 shrink-0 lg:w-auto p-2.5 text-center hover:border-[#007185] space-y-1.5">
+                            <img src="{{ asset('images/earbuds-3d.jpg') }}" alt="Audio & Accessories" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy">
+                            <span class="text-[11px] font-semibold text-[#0F1111] block truncate">Audio &amp; Gear</span>
                         </a>
 
-                        <a href="{{ route('shop.index', ['category' => 'repairs']) }}" class="amz-card p-3 text-center hover:border-[#007185] space-y-2 col-span-3 sm:col-span-1">
-                            <img src="{{ asset('images/charger-studio.jpg') }}" alt="Chargers & Repairs" class="h-14 sm:h-16 mx-auto object-contain" loading="lazy">
-                            <span class="text-[11px] sm:text-xs font-semibold text-[#0F1111] block truncate">Spares &amp; Repairs</span>
+                        <a href="{{ route('shop.index', ['category' => 'repairs']) }}" class="amz-card w-24 shrink-0 lg:w-auto p-2.5 text-center hover:border-[#007185] space-y-1.5">
+                            <img src="{{ asset('images/charger-studio.jpg') }}" alt="Chargers & Repairs" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy">
+                            <span class="text-[11px] font-semibold text-[#0F1111] block truncate">Spares &amp; Repairs</span>
                         </a>
                     </div>
                 </div>
