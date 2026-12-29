@@ -14,6 +14,7 @@ use App\Models\Sale;
 use App\Models\StockBalance;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -64,29 +65,26 @@ class DashboardController extends Controller
         });
 
         $totalActiveProducts = Product::where('is_active', true)->count();
-        $smartphonesInStock = (int) DB::table('stock_balances')
-            ->join('products', 'stock_balances.product_id', '=', 'products.id')
-            ->where('products.tenant_id', $tenantId)
-            ->where('products.type', 'serialized')
-            ->when($branchId, fn($q) => $q->where('stock_balances.branch_id', $branchId))
-            ->sum('stock_balances.quantity');
-        
-        $accessoriesInStock = DB::table('stock_balances')
-            ->join('products', 'stock_balances.product_id', '=', 'products.id')
-            ->where('products.tenant_id', $tenantId)
-            ->where('products.type', 'standard')
-            ->when($branchId, fn($q) => $q->where('stock_balances.branch_id', $branchId))
-            ->sum('stock_balances.quantity');
+        $smartphonesInStock = (int) $stockBalances
+            ->filter(fn ($sb) => $sb->product && $sb->product->type === 'serialized')
+            ->sum('quantity');
+        $accessoriesInStock = (int) $stockBalances
+            ->filter(fn ($sb) => $sb->product && $sb->product->type === 'standard')
+            ->sum('quantity');
 
-        // 4. Alerts
+        // 4. Alerts (computed from pre-fetched stock balances without extra queries)
+        $stockQtyByProduct = $stockBalances->groupBy('product_id')->map->sum('quantity');
         $lowStockProducts = Product::with(['category', 'brand'])
             ->where('is_active', true)
             ->where('type', '!=', 'service')
             ->get()
-            ->filter(function ($p) use ($branchId) {
-                return $p->totalStockForBranch($branchId) <= $p->min_stock;
+            ->map(function ($p) use ($stockQtyByProduct) {
+                $p->branch_stock = (int) ($stockQtyByProduct[$p->id] ?? 0);
+                return $p;
             })
-            ->take(6);
+            ->filter(fn ($p) => $p->branch_stock <= $p->min_stock)
+            ->take(6)
+            ->values();
 
         $pendingRepairsCount = RepairJob::when($branchId, fn($q) => $q->where('branch_id', $branchId))
             ->whereIn('status', ['received', 'under_inspection', 'parts_required', 'under_repair', 'testing'])
@@ -97,14 +95,19 @@ class DashboardController extends Controller
 
         $expiringWarrantiesCount = $totalActiveProducts;
 
-        // 5. Chart Data: Daily Sales for past 7 days
-        $dailySales = [];
+        // 5. Chart Data: Daily Sales for past 7 days (single batched query)
+        $startDate = now()->subDays(6)->toDateString();
+        $recent7DaysSales = (clone $salesQuery)
+            ->whereDate('sale_date', '>=', $startDate)
+            ->get(['sale_date', 'grand_total'])
+            ->groupBy(fn ($s) => \Carbon\Carbon::parse($s->sale_date)->toDateString())
+            ->map(fn ($group) => (float) $group->sum('grand_total'));
+
+        $dailySales = ['labels' => [], 'data' => []];
         for ($i = 6; $i >= 0; $i--) {
             $date = now()->subDays($i)->toDateString();
-            $label = now()->subDays($i)->format('d M');
-            $val = (clone $salesQuery)->whereDate('sale_date', $date)->sum('grand_total');
-            $dailySales['labels'][] = $label;
-            $dailySales['data'][] = (float) $val;
+            $dailySales['labels'][] = now()->subDays($i)->format('d M');
+            $dailySales['data'][] = (float) ($recent7DaysSales[$date] ?? 0);
         }
 
         // Brand-wise sales distribution
@@ -131,8 +134,10 @@ class DashboardController extends Controller
         $recentSales = (clone $salesQuery)->with(['customer', 'items.product'])->latest()->take(5)->get();
 
         // Available branches for switcher
-        $branches = Branch::where('is_active', true)->get();
-        $currentBranch = Branch::find($branchId);
+        $branches = Cache::remember("admin:branches:{$tenantId}", 600, function () {
+            return Branch::where('is_active', true)->orderBy('id')->get();
+        });
+        $currentBranch = $branchId ? $branches->firstWhere('id', (int) $branchId) : null;
 
         return view('dashboard.index', compact(
             'todaySales',

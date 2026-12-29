@@ -73,13 +73,13 @@ class RepairJobController extends Controller
 
         $email = !empty($validated['email']) 
             ? $validated['email'] 
-            : 'tech.' . strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $validated['name'])) . rand(100, 999) . '@webotapp.com';
+            : 'tech.' . strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $validated['name'])) . rand(100, 999) . '@padhicellpoint.com';
 
         if (User::where('email', $email)->exists()) {
-            $email = 'tech.' . uniqid() . '@webotapp.com';
+            $email = 'tech.' . uniqid() . '@padhicellpoint.com';
         }
 
-        $branchId = $validated['branch_id'] ?? session('active_branch_id', auth()->user()?->branch_id) ?: Branch::first()?->id ?? 1;
+        $branchId = $validated['branch_id'] ?? session('active_branch_id', auth()->user()?->branch_id) ?: Branch::first()?->id;
 
         $technician = User::create([
             'tenant_id' => $tenantId,

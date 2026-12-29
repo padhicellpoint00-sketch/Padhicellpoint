@@ -6,6 +6,18 @@
 <div class="space-y-4">
 
     <!-- Top Status Bar & Branch Header -->
+    @if($branches->isEmpty())
+        <div class="bg-amber-50 border border-amber-300 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+                <div class="text-xs font-bold text-amber-900">No Store Branches Added Yet</div>
+                <p class="text-[11px] text-amber-800">Add your main shop branch so stock balances, POS bills, and repair tickets link to your store.</p>
+            </div>
+            <a href="{{ route('settings.branches') }}" class="px-3 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold shrink-0 text-center">
+                + Add Store Branch
+            </a>
+        </div>
+    @endif
+
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2 border-b border-slate-200">
         <div>
             <h1 class="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
@@ -254,8 +266,8 @@
                                 <div class="text-[10px] text-slate-400">{{ $lp->brand?->name }} | Min Stock: {{ $lp->min_stock }}</div>
                             </div>
                             <div class="text-right">
-                                <span class="px-2 py-0.5 rounded font-bold text-[11px] {{ $lp->totalStockForBranch($currentBranch?->id) == 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800' }}">
-                                    {{ $lp->totalStockForBranch($currentBranch?->id) }} left
+                                <span class="px-2 py-0.5 rounded font-bold text-[11px] {{ ($lp->branch_stock ?? 0) == 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800' }}">
+                                    {{ $lp->branch_stock ?? 0 }} left
                                 </span>
                             </div>
                         </div>

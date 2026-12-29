@@ -4,13 +4,18 @@ namespace App\Models;
 
 use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class Customer extends Model
+class Customer extends Authenticatable
 {
     use HasFactory, BelongsToTenant;
 
     protected $guarded = ['id'];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
 
     protected function casts(): array
     {
@@ -19,6 +24,7 @@ class Customer extends Model
             'credit_limit' => 'decimal:2',
             'opening_balance' => 'decimal:2',
             'current_balance' => 'decimal:2',
+            'password' => 'hashed',
         ];
     }
 
@@ -27,9 +33,19 @@ class Customer extends Model
         return $this->hasMany(Sale::class);
     }
 
+    public function onlineOrders()
+    {
+        return $this->hasMany(OnlineOrder::class);
+    }
+
     public function repairJobs()
     {
         return $this->hasMany(RepairJob::class);
+    }
+
+    public function exchangeTransactions()
+    {
+        return $this->hasMany(ExchangeTransaction::class);
     }
 
     public function imeiDevices()

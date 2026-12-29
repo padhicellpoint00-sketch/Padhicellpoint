@@ -129,7 +129,8 @@ class ProductController extends Controller
     {
         $categories = Category::where('is_active', true)->get();
         $brands = Brand::where('is_active', true)->get();
-        $currentStock = $product->totalStockForBranch($this->resolveActiveBranchId($product->tenant_id));
+        $branchId = $this->resolveActiveBranchId($product->tenant_id);
+        $currentStock = $branchId ? $product->totalStockForBranch($branchId) : 0;
 
         return view('products.edit', compact('product', 'categories', 'brands', 'currentStock'));
     }
@@ -194,17 +195,20 @@ class ProductController extends Controller
         return redirect()->route('products.index')->with('success', 'Product deleted successfully.');
     }
 
-    private function resolveActiveBranchId(?int $tenantId = null): int
+    private function resolveActiveBranchId(?int $tenantId = null): ?int
     {
         $branchId = session('active_branch_id', auth()->user()?->branch_id);
-        if ($branchId) {
+        if ($branchId && Branch::withoutGlobalScope('tenant')->where('id', $branchId)->exists()) {
             return (int) $branchId;
         }
 
-        return (int) (Branch::withoutGlobalScope('tenant')
+        $found = Branch::withoutGlobalScope('tenant')
             ->when($tenantId, fn($q) => $q->where('tenant_id', $tenantId))
             ->where('is_active', true)
-            ->value('id') ?? 1);
+            ->orderByDesc('is_main')
+            ->value('id');
+
+        return $found ? (int) $found : null;
     }
 
     /**
@@ -217,6 +221,10 @@ class ProductController extends Controller
         }
 
         $branchId = $this->resolveActiveBranchId($product->tenant_id);
+        if (!$branchId) {
+            session()->flash('error', 'Product saved, but no Store Branch exists yet. Add a branch in Store Branches to assign stock.');
+            return;
+        }
         $currentQty = $product->totalStockForBranch($branchId);
         $diff = $targetQty - $currentQty;
 

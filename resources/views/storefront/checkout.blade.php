@@ -26,36 +26,42 @@
             <!-- Left: Shipping & Payment Form -->
             <div class="lg:col-span-8 space-y-5">
                 <div class="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
-                    <h2 class="font-bold text-base text-[#0F1111] border-b border-gray-100 pb-2">1. Delivery Address</h2>
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+                        <h2 class="font-bold text-base text-[#0F1111]">1. Delivery Address</h2>
+                        @if(!auth('customer')->check())
+                            <a href="{{ route('shop.login') }}" class="text-xs font-semibold text-[#007185] hover:underline">Sign in to auto-fill &rarr;</a>
+                        @endif
+                    </div>
+                    @php $cust = auth('customer')->user(); @endphp
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-[#0F1111] mb-1">Full Name</label>
-                            <input type="text" name="customer_name" value="{{ old('customer_name') }}" required placeholder="e.g. Amit Verma" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
+                            <input type="text" name="customer_name" value="{{ old('customer_name', $cust?->name) }}" required placeholder="Enter your full name" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
                             @error('customer_name') <span class="text-[11px] text-[#CC0C39]">{{ $message }}</span> @enderror
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-[#0F1111] mb-1">Mobile Number</label>
-                            <input type="tel" name="customer_phone" value="{{ old('customer_phone') }}" required placeholder="+91 98XXXXXXXX" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
+                            <input type="tel" name="customer_phone" value="{{ old('customer_phone', $cust?->phone) }}" required placeholder="10-digit mobile number" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
                             @error('customer_phone') <span class="text-[11px] text-[#CC0C39]">{{ $message }}</span> @enderror
                         </div>
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-[#0F1111] mb-1">Street Address / Flat / Landmark</label>
-                        <input type="text" name="address" value="{{ old('address') }}" required placeholder="Building name, street, locality" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
+                        <input type="text" name="address" value="{{ old('address', $cust?->address) }}" required placeholder="Building name, street, locality" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
                         @error('address') <span class="text-[11px] text-[#CC0C39]">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-[#0F1111] mb-1">City</label>
-                            <input type="text" name="city" value="{{ old('city', 'Mumbai') }}" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
+                            <input type="text" name="city" value="{{ old('city', $cust?->city) }}" required placeholder="Enter city" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
                             @error('city') <span class="text-[11px] text-[#CC0C39]">{{ $message }}</span> @enderror
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-[#0F1111] mb-1">PIN Code</label>
-                            <input type="text" name="pincode" value="{{ old('pincode') }}" required placeholder="400053" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
+                            <input type="text" name="pincode" value="{{ old('pincode', $cust?->pincode) }}" required placeholder="6-digit PIN" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
                             @error('pincode') <span class="text-[11px] text-[#CC0C39]">{{ $message }}</span> @enderror
                         </div>
                     </div>
@@ -83,7 +89,7 @@
                     <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
                         <input type="radio" name="payment_method" value="store_pickup" class="mt-0.5">
                         <div>
-                            <div class="text-xs sm:text-sm font-bold text-[#0F1111]">Pay &amp; Pick Up at Store (Andheri / Bandra)</div>
+                            <div class="text-xs sm:text-sm font-bold text-[#0F1111]">Pay &amp; Pick Up at Store</div>
                             <div class="text-[11px] text-[#565959]">Reserve stock now and collect with instant GST invoice.</div>
                         </div>
                     </label>

@@ -87,15 +87,16 @@
                     <p class="text-xs text-[#565959] mt-0.5">Get an instant online quote and lock in up to ₹15,000 exchange bonus.</p>
                 </div>
 
+                @php $cust = auth('customer')->user(); @endphp
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-[#0F1111] mb-1">Your Name *</label>
-                        <input type="text" name="customer_name" value="{{ old('customer_name') }}" required placeholder="e.g. Priya Nair" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
+                        <input type="text" name="customer_name" value="{{ old('customer_name', $cust?->name) }}" required placeholder="Enter your name" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
                         @error('customer_name') <span class="text-[11px] text-[#CC0C39]">{{ $message }}</span> @enderror
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#0F1111] mb-1">Mobile Number *</label>
-                        <input type="tel" name="customer_phone" value="{{ old('customer_phone') }}" required placeholder="+91 98XXXXXXXX" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
+                        <input type="tel" name="customer_phone" value="{{ old('customer_phone', $cust?->phone) }}" required placeholder="10-digit mobile number" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">
                         @error('customer_phone') <span class="text-[11px] text-[#CC0C39]">{{ $message }}</span> @enderror
                     </div>
                 </div>
@@ -163,11 +164,13 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-[#0F1111] mb-1">Preferred Store Branch *</label>
-                        <select name="branch_id" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white">
-                            @foreach($branches as $br)
+                        <label class="block text-xs font-bold text-[#0F1111] mb-1">Preferred Store Branch {{ $branches->isNotEmpty() ? '*' : '(Optional)' }}</label>
+                        <select name="branch_id" {{ $branches->isNotEmpty() ? 'required' : '' }} class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white">
+                            @forelse($branches as $br)
                                 <option value="{{ $br->id }}">{{ $br->name }} ({{ $br->city }})</option>
-                            @endforeach
+                            @empty
+                                <option value="">{{ $company->name ?? 'Padhi Cell Point' }} Main Store</option>
+                            @endforelse
                         </select>
                     </div>
                 </div>

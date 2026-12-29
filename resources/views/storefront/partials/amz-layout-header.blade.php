@@ -82,11 +82,14 @@
             </div>
 
             <!-- Right: Account & Orders, Wishlist, Cart -->
+            @php $shopUser = auth('customer')->user(); @endphp
             <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
                 <!-- Account & Orders Dropdown -->
                 <div class="relative hidden sm:block" x-data="{ accOpen: false }">
                     <button type="button" @click="accOpen = !accOpen" class="text-left px-2 py-1 rounded hover:outline hover:outline-1 hover:outline-white/40 leading-tight">
-                        <span class="text-[10px] text-gray-300 block">Hello, Shopper</span>
+                        <span class="text-[10px] text-gray-300 block">
+                            {{ $shopUser ? 'Hello, ' . strtok($shopUser->name, ' ') : 'Hello, Sign in' }}
+                        </span>
                         <span class="text-xs font-bold text-white inline-flex items-center gap-1">
                             Account &amp; Orders
                             <svg class="w-3 h-3 text-gray-300" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
@@ -94,6 +97,14 @@
                     </button>
 
                     <div x-show="accOpen" @click.outside="accOpen = false" x-cloak class="absolute right-0 mt-1.5 w-56 bg-white text-[#0F1111] rounded-lg shadow-xl border border-gray-200 py-2 z-50 text-xs">
+                        @if($shopUser)
+                            <a href="{{ route('shop.account') }}" class="block px-4 py-2 hover:bg-gray-100 font-bold text-[#007185]">My Account &amp; History</a>
+                        @else
+                            <div class="px-4 py-2 border-b border-gray-100 space-y-1.5">
+                                <a href="{{ route('shop.login') }}" class="btn-amz-yellow block w-full py-1.5 text-center font-bold">Sign In</a>
+                                <div class="text-[10px] text-center text-[#565959]">New customer? <a href="{{ route('shop.register') }}" class="text-[#007185] font-semibold hover:underline">Create account</a></div>
+                            </div>
+                        @endif
                         <a href="{{ route('shop.orders') }}" class="block px-4 py-2 hover:bg-gray-100 font-semibold">My Orders</a>
                         <a href="{{ route('shop.wishlist') }}" class="flex items-center justify-between px-4 py-2 hover:bg-gray-100 font-semibold">
                             <span>Wish List</span>
@@ -102,6 +113,12 @@
                             @endif
                         </a>
                         <a href="{{ route('shop.repair.track') }}" class="block px-4 py-2 hover:bg-gray-100 font-semibold">Track Repair Status</a>
+                        @if($shopUser)
+                            <form method="POST" action="{{ route('shop.logout') }}" class="border-t border-gray-100 mt-1 pt-1">
+                                @csrf
+                                <button type="submit" class="w-full text-left px-4 py-2 hover:bg-rose-50 text-rose-600 font-semibold">Sign Out</button>
+                            </form>
+                        @endif
                     </div>
                 </div>
 
@@ -259,6 +276,11 @@
                 <div class="border-t border-gray-200 pt-4">
                     <h4 class="font-bold text-xs uppercase tracking-wider text-[#565959] mb-2">Your Account</h4>
                     <ul class="space-y-1">
+                        @if(auth('customer')->check())
+                            <li><a href="{{ route('shop.account') }}" class="block py-2 px-2.5 rounded-lg hover:bg-gray-100 font-bold text-[#007185]">My Account ({{ auth('customer')->user()->name }})</a></li>
+                        @else
+                            <li><a href="{{ route('shop.login') }}" class="block py-2 px-2.5 rounded-lg bg-[#FFD814] font-bold text-center text-[#131921]">Sign In / Register</a></li>
+                        @endif
                         <li><a href="{{ route('shop.cart') }}" class="block py-2 px-2.5 rounded-lg hover:bg-gray-100 font-medium">Shopping Cart ({{ $cartCount }})</a></li>
                         <li><a href="{{ route('shop.wishlist') }}" class="block py-2 px-2.5 rounded-lg hover:bg-gray-100 font-medium">Wish List ({{ $wishCount }})</a></li>
                         <li><a href="{{ route('shop.orders') }}" class="block py-2 px-2.5 rounded-lg hover:bg-gray-100 font-medium">Your Orders</a></li>
@@ -325,12 +347,27 @@
         <div @click="accountSheet = false" class="fixed inset-0 bg-black/40"></div>
         <div class="relative w-full bg-white rounded-t-2xl p-5 pb-8 z-10 space-y-2 text-sm font-semibold text-[#0F1111]">
             <div class="flex items-center justify-between pb-2 border-b border-gray-100">
-                <span class="font-bold text-base">Account &amp; Portal</span>
+                <span class="font-bold text-base">
+                    {{ auth('customer')->check() ? 'Hi, ' . auth('customer')->user()->name : 'Customer Account' }}
+                </span>
                 <button type="button" @click="accountSheet = false" class="p-1 text-gray-500">✕</button>
             </div>
-            <a href="{{ route('shop.orders') }}" class="block py-2.5 px-3 rounded-lg hover:bg-gray-50">Your Orders</a>
-            <a href="{{ route('shop.wishlist') }}" class="block py-2.5 px-3 rounded-lg hover:bg-gray-50">Wish List ({{ $wishCount }})</a>
-            <a href="{{ route('shop.repair.track') }}" class="block py-2.5 px-3 rounded-lg hover:bg-gray-50">Track Repair Status</a>
+            @if(auth('customer')->check())
+                <a href="{{ route('shop.account') }}" class="block py-2.5 px-3 rounded-lg bg-slate-50 text-[#007185] font-bold">My Account &amp; Saved History</a>
+                <a href="{{ route('shop.orders') }}" class="block py-2.5 px-3 rounded-lg hover:bg-gray-50">Your Orders</a>
+                <a href="{{ route('shop.wishlist') }}" class="block py-2.5 px-3 rounded-lg hover:bg-gray-50">Wish List ({{ $wishCount }})</a>
+                <a href="{{ route('shop.repair.track') }}" class="block py-2.5 px-3 rounded-lg hover:bg-gray-50">Track Repair Status</a>
+                <form method="POST" action="{{ route('shop.logout') }}" class="pt-1">
+                    @csrf
+                    <button type="submit" class="w-full text-left py-2.5 px-3 rounded-lg bg-rose-50 text-rose-700 font-bold">Sign Out</button>
+                </form>
+            @else
+                <a href="{{ route('shop.login') }}" class="btn-amz-yellow block w-full py-2.5 text-center font-bold">Sign In to Your Account</a>
+                <a href="{{ route('shop.register') }}" class="block py-2.5 px-3 rounded-lg border border-gray-200 text-center hover:bg-gray-50">Create New Account</a>
+                <a href="{{ route('shop.orders') }}" class="block py-2.5 px-3 rounded-lg hover:bg-gray-50">Your Orders</a>
+                <a href="{{ route('shop.wishlist') }}" class="block py-2.5 px-3 rounded-lg hover:bg-gray-50">Wish List ({{ $wishCount }})</a>
+                <a href="{{ route('shop.repair.track') }}" class="block py-2.5 px-3 rounded-lg hover:bg-gray-50">Track Repair Status</a>
+            @endif
         </div>
     </div>
 </div>

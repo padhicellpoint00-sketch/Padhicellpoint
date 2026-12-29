@@ -734,7 +734,7 @@
 
                 <!-- Physical Storefronts -->
                 <div id="branches" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    @foreach($branches as $branch)
+                    @forelse($branches as $branch)
                         @php
                             $bPhone = preg_replace('/[^0-9]/', '', $branch->phone ?: ($company->phone ?? '9827375875'));
                             $bWa = str_starts_with($bPhone, '91') ? $bPhone : '91'.$bPhone;
@@ -756,7 +756,28 @@
                                 </a>
                             </div>
                         </div>
-                    @endforeach
+                    @empty
+                        @php
+                            $cPhone = preg_replace('/[^0-9]/', '', $company->phone ?? '9827375875');
+                            $cWa = str_starts_with($cPhone, '91') ? $cPhone : '91'.$cPhone;
+                        @endphp
+                        <div class="bg-white border border-gray-200 rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3 md:col-span-2">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#007185]">Official Store</span>
+                                    <span class="text-[11px] font-semibold text-[#007600]">Online Orders &amp; Service Active</span>
+                                </div>
+                                <h3 class="font-bold text-sm sm:text-base text-[#0F1111]">{{ $company->name ?? 'Padhi Cell Point' }}</h3>
+                                <p class="text-xs font-semibold text-[#0F1111] mt-1">{{ $company->phone ?? '+91 98273 75875' }}</p>
+                            </div>
+                            <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
+                                <span class="text-[#565959]">Sales, Pickup &amp; Service</span>
+                                <a href="https://wa.me/{{ $cWa }}?text=Hello%20{{ urlencode($company->name ?? 'Padhi Cell Point') }},%20I%20need%20help%20with%20an%20order%20or%20repair." target="_blank" rel="noopener" class="font-bold text-[#007185] hover:underline">
+                                    WhatsApp Store &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    @endforelse
                 </div>
             </div>
         </section>

@@ -144,9 +144,8 @@
                         @endif
                     </div>
                     <div style="font-size: 9px; color: #475569; border-top: 1px solid #e2e8f0; padding-top: 6px;">
-                        <strong>Bank Transfer Details for Direct Payment:</strong><br>
-                        Bank: HDFC Bank Ltd | A/C No: 50200088991122 | IFSC: HDFC0000128<br>
-                        UPI ID: webotappretail@hdfcbank
+                        <strong>Thank you for shopping with {{ $sale->branch?->tenant?->name ?? 'Padhi Cell Point' }}!</strong><br>
+                        Contact Support: {{ $sale->branch?->phone ?? ($sale->branch?->tenant?->phone ?? '+91 98273 75875') }}
                     </div>
                 </td>
                 <td style="width: 40%; vertical-align: top;" class="p-2 bg-gray">

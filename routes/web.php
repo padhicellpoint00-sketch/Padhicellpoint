@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountingController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExchangeController;
@@ -49,6 +50,13 @@ Route::get('/shop/repair', [StorefrontController::class, 'showRepairForm'])->nam
 Route::post('/shop/repair', [StorefrontController::class, 'submitRepairRequest'])->name('shop.repair.store');
 Route::get('/shop/repair/track', [StorefrontController::class, 'trackRepair'])->name('shop.repair.track');
 Route::post('/shop/{id}/reviews', [StorefrontController::class, 'storeReview'])->whereNumber('id')->name('shop.reviews.store');
+Route::get('/shop/login', [CustomerAuthController::class, 'showLogin'])->name('shop.login');
+Route::post('/shop/login', [CustomerAuthController::class, 'login'])->name('shop.login.post');
+Route::get('/shop/register', [CustomerAuthController::class, 'showRegister'])->name('shop.register');
+Route::post('/shop/register', [CustomerAuthController::class, 'register'])->name('shop.register.post');
+Route::post('/shop/logout', [CustomerAuthController::class, 'logout'])->name('shop.logout');
+Route::get('/shop/account', [CustomerAuthController::class, 'account'])->name('shop.account');
+Route::post('/shop/account', [CustomerAuthController::class, 'updateProfile'])->name('shop.account.update');
 Route::get('/shop/{id}', [StorefrontController::class, 'show'])->whereNumber('id')->name('shop.show');
 Route::get('/store', [StorefrontController::class, 'index'])->name('storefront.index');
 Route::get('/store/{id}', [StorefrontController::class, 'show'])->whereNumber('id')->name('storefront.show');
@@ -149,6 +157,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/settings/company', [SettingController::class, 'updateCompany'])->name('settings.company.update');
     Route::get('/settings/branches', [SettingController::class, 'branches'])->name('settings.branches');
     Route::post('/settings/branches', [SettingController::class, 'storeBranch'])->name('settings.branches.store');
+    Route::post('/settings/branches/{id}/main', [SettingController::class, 'setMainBranch'])->name('settings.branches.main');
+    Route::delete('/settings/branches/{id}', [SettingController::class, 'destroyBranch'])->name('settings.branches.destroy');
     Route::get('/settings/users', [SettingController::class, 'users'])->name('settings.users');
     Route::post('/settings/users', [SettingController::class, 'storeUser'])->name('settings.users.store');
 });

@@ -18,6 +18,7 @@ use App\Services\StorefrontCatalogService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 
 class StorefrontController extends Controller
 {
@@ -538,16 +539,7 @@ class StorefrontController extends Controller
             ->orderByDesc('is_main')
             ->value('id');
 
-        $customer = Customer::withoutGlobalScope('tenant')->firstOrCreate(
-            ['tenant_id' => $tenant->id, 'phone' => $data['customer_phone']],
-            [
-                'name' => $data['customer_name'],
-                'address' => $data['address'],
-                'city' => $data['city'],
-                'pincode' => $data['pincode'],
-                'customer_type' => 'retail',
-            ]
-        );
+        $customer = $this->resolveStoreCustomer($tenant->id, $data);
 
         $orderNumber = 'ORD-' . now()->format('Ymd') . '-' . strtoupper(substr(md5(uniqid('', true)), 0, 5));
         $itemsPayload = collect($cartSummary['items'])->map(fn($item) => [
@@ -612,24 +604,54 @@ class StorefrontController extends Controller
 
         $sessionOrders = collect(session('storefront_orders', []));
         $orderNumbers = $sessionOrders->pluck('order_number')->filter()->values()->all();
-        $dbOrders = $orderNumbers
-            ? OnlineOrder::withoutGlobalScope('tenant')
-                ->where('tenant_id', $tenant->id)
-                ->whereIn('order_number', $orderNumbers)
-                ->with('sale')
-                ->get()
-                ->keyBy('order_number')
-            : collect();
+        $loggedCustomer = Auth::guard('customer')->user();
 
-        $orders = $sessionOrders->map(function (array $entry) use ($dbOrders) {
-            $dbOrder = $dbOrders->get($entry['order_number'] ?? '');
-            if ($dbOrder) {
-                $entry['status'] = $dbOrder->sale
-                    ? "Approved & Billed (Invoice {$dbOrder->sale->invoice_number})"
-                    : $dbOrder->statusLabel();
-            }
-            return $entry;
-        })->all();
+        if ($loggedCustomer) {
+            $customerDbOrders = OnlineOrder::withoutGlobalScope('tenant')
+                ->where('tenant_id', $tenant->id)
+                ->where(function ($q) use ($loggedCustomer) {
+                    $q->where('customer_id', $loggedCustomer->id)
+                        ->orWhere('customer_phone', $loggedCustomer->phone);
+                })
+                ->with('sale')
+                ->latest('id')
+                ->get();
+
+            $orders = $customerDbOrders->map(fn(OnlineOrder $o) => [
+                'order_number' => $o->order_number,
+                'placed_at' => $o->created_at?->format('d M Y, h:i A') ?? '',
+                'customer' => [
+                    'customer_name' => $o->customer_name,
+                    'customer_phone' => $o->customer_phone,
+                    'city' => $o->city,
+                ],
+                'items' => $o->items ?? [],
+                'subtotal' => (float) $o->subtotal,
+                'savings' => (float) $o->savings,
+                'status' => $o->sale
+                    ? "Approved & Billed (Invoice {$o->sale->invoice_number})"
+                    : $o->statusLabel(),
+            ])->all();
+        } else {
+            $dbOrders = $orderNumbers
+                ? OnlineOrder::withoutGlobalScope('tenant')
+                    ->where('tenant_id', $tenant->id)
+                    ->whereIn('order_number', $orderNumbers)
+                    ->with('sale')
+                    ->get()
+                    ->keyBy('order_number')
+                : collect();
+
+            $orders = $sessionOrders->map(function (array $entry) use ($dbOrders) {
+                $dbOrder = $dbOrders->get($entry['order_number'] ?? '');
+                if ($dbOrder) {
+                    $entry['status'] = $dbOrder->sale
+                        ? "Approved & Billed (Invoice {$dbOrder->sale->invoice_number})"
+                        : $dbOrder->statusLabel();
+                }
+                return $entry;
+            })->all();
+        }
 
         $waPhone = $this->catalog->whatsappNumber($company);
         $catalog = $this->catalog;
@@ -657,6 +679,8 @@ class StorefrontController extends Controller
             'comment' => $data['comment'],
             'is_verified_purchase' => false,
         ]);
+
+        StorefrontCatalogService::bustCache();
 
         return redirect()->route('shop.show', ['id' => $product->id, '#reviews'])->with('success', 'Thank you! Your review has been posted.');
     }
@@ -722,7 +746,7 @@ class StorefrontController extends Controller
         $data = $request->validate([
             'customer_name' => ['required', 'string', 'max:100'],
             'customer_phone' => ['required', 'string', 'max:20'],
-            'branch_id' => ['required', 'integer'],
+            'branch_id' => ['nullable', 'integer'],
             'old_brand' => ['required', 'string', 'max:60'],
             'old_model' => ['required', 'string', 'max:100'],
             'imei1' => ['nullable', 'string', 'max:25'],
@@ -735,14 +759,15 @@ class StorefrontController extends Controller
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $branch = Branch::withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
-            ->findOrFail($data['branch_id']);
+        $branch = !empty($data['branch_id'])
+            ? Branch::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->find($data['branch_id'])
+            : Branch::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->where('is_active', true)->orderByDesc('is_main')->first();
 
-        $customer = Customer::withoutGlobalScope('tenant')->firstOrCreate(
-            ['tenant_id' => $tenant->id, 'phone' => $data['customer_phone']],
-            ['name' => $data['customer_name'], 'customer_type' => 'retail']
-        );
+        if (!$branch) {
+            return back()->with('error', 'No store branch configured yet. Please contact the store on WhatsApp.')->withInput();
+        }
+
+        $customer = $this->resolveStoreCustomer($tenant->id, $data);
 
         $exchange = ExchangeTransaction::create([
             'tenant_id' => $tenant->id,
@@ -804,7 +829,7 @@ class StorefrontController extends Controller
         $data = $request->validate([
             'customer_name' => ['required', 'string', 'max:100'],
             'customer_phone' => ['required', 'string', 'max:20'],
-            'branch_id' => ['required', 'integer'],
+            'branch_id' => ['nullable', 'integer'],
             'brand' => ['required', 'string', 'max:60'],
             'model' => ['required', 'string', 'max:100'],
             'issue_type' => ['required', 'string', 'max:80'],
@@ -814,14 +839,15 @@ class StorefrontController extends Controller
             'warranty_status' => ['required', 'in:out_of_warranty,under_store_warranty,under_brand_warranty'],
         ]);
 
-        $branch = Branch::withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
-            ->findOrFail($data['branch_id']);
+        $branch = !empty($data['branch_id'])
+            ? Branch::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->find($data['branch_id'])
+            : Branch::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->where('is_active', true)->orderByDesc('is_main')->first();
 
-        $customer = Customer::withoutGlobalScope('tenant')->firstOrCreate(
-            ['tenant_id' => $tenant->id, 'phone' => $data['customer_phone']],
-            ['name' => $data['customer_name'], 'customer_type' => 'retail']
-        );
+        if (!$branch) {
+            return back()->with('error', 'No service branch configured yet. Please contact the store on WhatsApp.')->withInput();
+        }
+
+        $customer = $this->resolveStoreCustomer($tenant->id, $data);
 
         $prefix = 'REP-' . now()->format('Ymd') . '-';
         $seq = RepairJob::withoutGlobalScope('tenant')
@@ -917,5 +943,41 @@ class StorefrontController extends Controller
             'phone',
             'searched'
         ));
+    }
+
+    /**
+     * Resolve logged-in storefront customer or match/create by phone, syncing delivery address if provided.
+     */
+    private function resolveStoreCustomer(int $tenantId, array $data): Customer
+    {
+        /** @var Customer|null $logged */
+        $logged = Auth::guard('customer')->user();
+        if ($logged && (int) $logged->tenant_id === $tenantId) {
+            $updates = [];
+            if (!empty($data['address']) && empty($logged->address)) {
+                $updates['address'] = $data['address'];
+            }
+            if (!empty($data['city']) && empty($logged->city)) {
+                $updates['city'] = $data['city'];
+            }
+            if (!empty($data['pincode']) && empty($logged->pincode)) {
+                $updates['pincode'] = $data['pincode'];
+            }
+            if ($updates) {
+                $logged->update($updates);
+            }
+            return $logged;
+        }
+
+        return Customer::withoutGlobalScope('tenant')->firstOrCreate(
+            ['tenant_id' => $tenantId, 'phone' => $data['customer_phone']],
+            [
+                'name' => $data['customer_name'],
+                'address' => $data['address'] ?? null,
+                'city' => $data['city'] ?? null,
+                'pincode' => $data['pincode'] ?? null,
+                'customer_type' => 'retail',
+            ]
+        );
     }
 }

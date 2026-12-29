@@ -10,9 +10,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <style>
-        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; touch-action: manipulation; }
         [x-cloak] { display: none !important; }
         /* Compact table styling */
         .compact-table th { padding: 0.5rem 0.75rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
@@ -38,22 +38,31 @@
                 <!-- Branch Selector -->
                 @if(auth()->check() && (auth()->user()->tenant_id || session('active_tenant_id')))
                     @php
-                        $userBranches = \App\Models\Branch::where('is_active', true)->get();
+                        $navTenantId = session('active_tenant_id', auth()->user()->tenant_id);
+                        $userBranches = \Illuminate\Support\Facades\Cache::remember("admin:branches:{$navTenantId}", 600, function () {
+                            return \App\Models\Branch::where('is_active', true)->orderBy('id')->get();
+                        });
                         $activeBranchId = session('active_branch_id', auth()->user()->branch_id);
                     @endphp
-                    <form action="{{ route('branch.switch') }}" method="POST" class="inline-flex items-center">
-                        @csrf
-                        <div class="flex items-center space-x-1.5 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-300">
-                            <svg class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
-                            <select name="branch_id" onchange="this.form.submit()" class="bg-transparent text-white border-0 focus:ring-0 text-xs py-0 pl-1 pr-6 cursor-pointer">
-                                @foreach($userBranches as $b)
-                                    <option value="{{ $b->id }}" {{ $activeBranchId == $b->id ? 'selected' : '' }} class="bg-slate-900 text-white">
-                                        {{ $b->name }} ({{ $b->code }})
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </form>
+                    @if($userBranches->isNotEmpty())
+                        <form action="{{ route('branch.switch') }}" method="POST" class="inline-flex items-center">
+                            @csrf
+                            <div class="flex items-center space-x-1.5 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-300">
+                                <svg class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
+                                <select name="branch_id" onchange="this.form.submit()" class="bg-transparent text-white border-0 focus:ring-0 text-xs py-0 pl-1 pr-6 cursor-pointer">
+                                    @foreach($userBranches as $b)
+                                        <option value="{{ $b->id }}" {{ $activeBranchId == $b->id ? 'selected' : '' }} class="bg-slate-900 text-white">
+                                            {{ $b->name }} ({{ $b->code }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </form>
+                    @else
+                        <a href="{{ route('settings.branches') }}" class="inline-flex items-center space-x-1.5 bg-amber-950/60 border border-amber-700/70 rounded px-2 py-1 text-xs text-amber-200 hover:bg-amber-900/60 transition">
+                            <span>+ Add Store Branch</span>
+                        </a>
+                    @endif
                 @endif
 
                 <!-- Quick Actions -->
@@ -205,7 +214,12 @@
 
                 <div class="pt-2 pb-1 px-2.5 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">Configuration</div>
 
-                <a href="{{ route('settings.company') }}" class="flex items-center space-x-2.5 px-2.5 py-1.5 rounded font-medium transition {{ request()->routeIs('settings.*') ? 'bg-indigo-600 text-white' : 'hover:bg-slate-800 text-slate-300' }}">
+                <a href="{{ route('settings.branches') }}" class="flex items-center space-x-2.5 px-2.5 py-1.5 rounded font-medium transition {{ request()->routeIs('settings.branches*') ? 'bg-indigo-600 text-white' : 'hover:bg-slate-800 text-slate-300' }}">
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    <span>Store Branches</span>
+                </a>
+
+                <a href="{{ route('settings.company') }}" class="flex items-center space-x-2.5 px-2.5 py-1.5 rounded font-medium transition {{ request()->routeIs('settings.*') && !request()->routeIs('settings.branches*') ? 'bg-indigo-600 text-white' : 'hover:bg-slate-800 text-slate-300' }}">
                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                     <span>Store Settings</span>
                 </a>
@@ -213,7 +227,7 @@
 
             <div class="p-3 bg-slate-950 border-t border-slate-800 text-[11px] text-slate-400">
                 <div class="flex items-center justify-between">
-                    <span>Webotapp v2.4</span>
+                    <span>Padhi Cell Point v2.4</span>
                     <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-950 text-emerald-400 border border-emerald-800">Production</span>
                 </div>
             </div>
