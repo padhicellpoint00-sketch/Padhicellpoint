@@ -70,142 +70,34 @@
                 }
             @endphp
 
-            <!-- Top Smartphones 3D Motion Slider (Directly Below Header) -->
-            <section
-                class="bg-[#F7F8F8] border-b border-gray-200 py-3.5 sm:py-4 overflow-hidden"
-                x-data='{
-                    slides: @json($slides3d),
-                    active: 0,
-                    timer: null,
-                    touchX: 0,
-                    start() {
-                        if (this.slides.length <= 1) return;
-                        this.stop();
-                        this.timer = setInterval(() => this.next(), 3600);
-                    },
-                    stop() {
-                        if (this.timer) { clearInterval(this.timer); this.timer = null; }
-                    },
-                    next() {
-                        this.active = (this.active + 1) % this.slides.length;
-                    },
-                    prev() {
-                        this.active = (this.active - 1 + this.slides.length) % this.slides.length;
-                    },
-                    offset(idx) {
-                        const len = this.slides.length;
-                        let diff = idx - this.active;
-                        if (diff > len / 2) diff -= len;
-                        if (diff < -len / 2) diff += len;
-                        return diff;
-                    },
-                    cardStyle(idx) {
-                        const d = this.offset(idx);
-                        if (d === 0) {
-                            return "transform: translateX(-50%) translateZ(40px) scale(1) rotateY(0deg); opacity: 1; z-index: 30;";
-                        }
-                        if (d === -1) {
-                            return "transform: translateX(-118%) translateZ(-60px) scale(0.84) rotateY(18deg); opacity: 0.72; z-index: 20;";
-                        }
-                        if (d === 1) {
-                            return "transform: translateX(18%) translateZ(-60px) scale(0.84) rotateY(-18deg); opacity: 0.72; z-index: 20;";
-                        }
-                        const dir = d < 0 ? "-150%" : "50%";
-                        return `transform: translateX(${dir}) translateZ(-140px) scale(0.7); opacity: 0; z-index: 10; pointer-events: none;`;
-                    }
-                }'
-                x-init="start()"
-                @mouseenter="stop()"
-                @mouseleave="start()"
-                @touchstart.passive="stop(); touchX = $event.touches[0].clientX"
-                @touchend.passive="
-                    const dx = $event.changedTouches[0].clientX - touchX;
-                    if (dx < -35) next();
-                    else if (dx > 35) prev();
-                    start();
-                "
-            >
-                <div class="max-w-7xl mx-auto px-3 sm:px-4">
-                    <div class="flex items-center justify-between mb-2">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-[#2864E8] animate-pulse"></span>
-                            <h2 class="font-display font-bold text-xs sm:text-sm uppercase tracking-wider text-[#131921]">Top Smartphones 3D Showcase</h2>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" @click="prev()" aria-label="Previous phone" class="w-7 h-7 rounded-full bg-white border border-gray-300 hover:bg-[#FFD814] text-[#0F1111] flex items-center justify-center text-xs font-bold shadow-xs cursor-pointer">&lsaquo;</button>
-                            <button type="button" @click="next()" aria-label="Next phone" class="w-7 h-7 rounded-full bg-white border border-gray-300 hover:bg-[#FFD814] text-[#0F1111] flex items-center justify-center text-xs font-bold shadow-xs cursor-pointer">&rsaquo;</button>
-                        </div>
-                    </div>
-
-                    <!-- 3D Coverflow Stage -->
-                    <div class="phone-slider-3d relative h-[215px] sm:h-[235px] w-full">
-                        <template x-for="(slide, idx) in slides" :key="idx">
-                            <a
-                                :href="slide.url"
-                                :style="cardStyle(idx)"
-                                class="phone-slide-3d absolute left-1/2 top-0 w-[68%] sm:w-[340px] bg-white border border-gray-200 rounded-2xl p-3 sm:p-3.5 shadow-md flex flex-col justify-between h-[205px] sm:h-[225px]"
-                            >
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#007185] truncate" x-text="slide.brand"></span>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFD814] text-[#131921] shrink-0" x-text="slide.badge"></span>
-                                </div>
-
-                                <div class="flex-1 flex items-center justify-center py-1 overflow-hidden">
-                                    <img
-                                        :src="slide.image"
-                                        :alt="slide.title"
-                                        :class="offset(idx) === 0 ? 'phone-float-3d' : ''"
-                                        class="max-h-24 sm:max-h-28 w-auto object-contain drop-shadow-md"
-                                    >
-                                </div>
-
-                                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-gray-100">
-                                    <div class="min-w-0">
-                                        <div class="text-xs sm:text-sm font-bold text-[#0F1111] truncate" x-text="slide.title"></div>
-                                        <div class="text-xs font-extrabold text-[#B12704]" x-text="slide.price"></div>
-                                    </div>
-                                    <span class="px-2.5 py-1 rounded-full bg-[#232F3E] text-white text-[10px] font-bold shrink-0">View &rarr;</span>
-                                </div>
-                            </a>
-                        </template>
-                    </div>
-
-                    <!-- Dots -->
-                    <div class="flex items-center justify-center gap-1.5 pt-1">
-                        <template x-for="(slide, idx) in slides" :key="'dot-' + idx">
-                            <button
-                                type="button"
-                                @click="active = idx"
-                                :class="active === idx ? 'w-5 bg-[#232F3E]' : 'w-1.5 bg-gray-300'"
-                                class="h-1.5 rounded-full transition-all cursor-pointer"
-                                :aria-label="'Slide ' + (idx + 1)"
-                            ></button>
-                        </template>
-                    </div>
+            <!-- Hero Promotional Banner with Coloured Liquid Background & 3D Liquid Glass Smartphone Slider -->
+            <section class="amz-hero-banner text-white relative overflow-hidden">
+                <!-- Soft Coloured Liquid Glow Orbs behind Hero & Slider -->
+                <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+                    <div class="liquid-orb absolute -top-12 right-6 w-64 h-64 rounded-full bg-[#2864E8]/35 blur-3xl"></div>
+                    <div class="liquid-orb absolute -bottom-16 right-1/4 w-72 h-72 rounded-full bg-[#38BDF8]/25 blur-3xl" style="animation-delay: -3.5s;"></div>
+                    <div class="liquid-orb absolute top-1/3 -left-12 w-52 h-52 rounded-full bg-[#6366F1]/25 blur-3xl" style="animation-delay: -1.8s;"></div>
                 </div>
-            </section>
 
-            <!-- Hero Promotional Banner (Dark Navy Gradient + Subtle Blue Spotlight + iPhone & Android Flagships) -->
-            <section class="amz-hero-banner text-white">
-                <div class="max-w-7xl mx-auto px-4 py-8 sm:py-12">
+                <div class="relative max-w-7xl mx-auto px-4 py-6 sm:py-10">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                         <!-- Left Promo Copy -->
-                        <div class="lg:col-span-6 space-y-4 text-center lg:text-left">
-                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-gray-200">
+                        <div class="lg:col-span-6 space-y-3.5 text-center lg:text-left">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-gray-200 backdrop-blur-md">
                                 <span>Authorised Multi-Brand Electronics Store</span>
                             </div>
 
-                            <h1 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-[1.1] text-white">
+                            <h1 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-[1.08] text-white">
                                 Flagship Smartphones.<br>
                                 <span class="text-[#93C5FD]">Guaranteed Genuine.</span>
                             </h1>
 
                             <p class="text-gray-300 text-xs sm:text-base max-w-lg mx-auto lg:mx-0">
-                                Exclusive store offers on Apple iPhone, Samsung Galaxy &amp; OnePlus 5G with official GST invoice, trade-in bonus &amp; same-day service.
+                                Exclusive store offers on Apple iPhone, Samsung Galaxy &amp; all Android 5G phones with official GST invoice, trade-in bonus &amp; same-day service.
                             </p>
 
                             <!-- Trust Icons Row inside Hero -->
-                            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 text-xs text-gray-200 pt-1">
+                            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 text-xs text-gray-200 pt-0.5">
                                 <span class="inline-flex items-center gap-1.5">
                                     <svg class="w-4 h-4 text-[#FFD814]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                                     100% Genuine
@@ -220,7 +112,7 @@
                                 </span>
                             </div>
 
-                            <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+                            <div class="pt-1.5 flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
                                 <a href="#catalog" class="btn-amz-yellow inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold shadow-sm">
                                     <span>Shop Mobiles</span>
                                     <span>&rarr;</span>
@@ -228,28 +120,126 @@
                                 <a href="{{ route('shop.sell') }}" class="btn-amz-orange inline-flex items-center gap-1.5 px-5 py-2.5 text-xs sm:text-sm font-bold shadow-sm">
                                     <span>Sell Old Phone</span>
                                 </a>
-                                <a href="{{ route('shop.repair') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-white/30 bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-semibold transition">
+                                <a href="{{ route('shop.repair') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-white/30 bg-white/10 hover:bg-white/15 backdrop-blur-md text-white text-xs sm:text-sm font-semibold transition">
                                     <span>Book Repair</span>
                                 </a>
                             </div>
                         </div>
 
-                        <!-- Right: Large iPhone & Android Flagship Product Cutouts -->
-                        <div class="lg:col-span-6 flex items-center justify-center gap-3 sm:gap-5 pt-2 lg:pt-0">
-                            <img
-                                src="{{ asset('images/hero-dual-phones.png') }}"
-                                alt="Apple iPhone Flagship"
-                                class="w-36 sm:w-52 lg:w-56 h-auto object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)]"
-                                loading="eager"
-                                decoding="async"
-                            >
-                            <img
-                                src="{{ asset('images/oneplus-studio.png') }}"
-                                alt="Android 5G Flagship"
-                                class="w-36 sm:w-52 lg:w-56 h-auto object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)]"
-                                loading="eager"
-                                decoding="async"
-                            >
+                        <!-- Right / Below Buttons: Liquid Glass 3D Motion Smartphone Slider inside Coloured Background -->
+                        <div
+                            class="lg:col-span-6 pt-1 lg:pt-0"
+                            x-data='{
+                                slides: @json($slides3d),
+                                active: 0,
+                                timer: null,
+                                touchX: 0,
+                                start() {
+                                    if (this.slides.length <= 1) return;
+                                    this.stop();
+                                    this.timer = setInterval(() => this.next(), 3600);
+                                },
+                                stop() {
+                                    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+                                },
+                                next() {
+                                    this.active = (this.active + 1) % this.slides.length;
+                                },
+                                prev() {
+                                    this.active = (this.active - 1 + this.slides.length) % this.slides.length;
+                                },
+                                offset(idx) {
+                                    const len = this.slides.length;
+                                    let diff = idx - this.active;
+                                    if (diff > len / 2) diff -= len;
+                                    if (diff < -len / 2) diff += len;
+                                    return diff;
+                                },
+                                cardStyle(idx) {
+                                    const d = this.offset(idx);
+                                    if (d === 0) {
+                                        return "transform: translateX(-50%) translateZ(42px) scale(1) rotateY(0deg); opacity: 1; z-index: 30;";
+                                    }
+                                    if (d === -1) {
+                                        return "transform: translateX(-114%) translateZ(-65px) scale(0.84) rotateY(18deg); opacity: 0.65; z-index: 20;";
+                                    }
+                                    if (d === 1) {
+                                        return "transform: translateX(14%) translateZ(-65px) scale(0.84) rotateY(-18deg); opacity: 0.65; z-index: 20;";
+                                    }
+                                    const dir = d < 0 ? "-145%" : "45%";
+                                    return `transform: translateX(${dir}) translateZ(-140px) scale(0.7); opacity: 0; z-index: 10; pointer-events: none;`;
+                                }
+                            }'
+                            x-init="start()"
+                            @mouseenter="stop()"
+                            @mouseleave="start()"
+                            @touchstart.passive="stop(); touchX = $event.touches[0].clientX"
+                            @touchend.passive="
+                                const dx = $event.changedTouches[0].clientX - touchX;
+                                if (dx < -35) next();
+                                else if (dx > 35) prev();
+                                start();
+                            "
+                        >
+                            <!-- Compact Coloured Liquid Glass Stage -->
+                            <div class="rounded-2xl bg-gradient-to-br from-[#1D4ED8]/25 via-[#0F172A]/45 to-[#0EA5E9]/25 border border-white/15 backdrop-blur-md p-3 sm:p-4 shadow-2xl">
+                                <div class="flex items-center justify-between mb-2.5">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-[#38BDF8] animate-pulse"></span>
+                                        <span class="font-display font-bold text-[11px] sm:text-xs uppercase tracking-wider text-blue-100">Top Smartphones 3D</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" @click="prev()" aria-label="Previous phone" class="w-7 h-7 rounded-full bg-white/15 hover:bg-[#FFD814] hover:text-[#131921] border border-white/25 text-white flex items-center justify-center text-xs font-bold backdrop-blur-md transition cursor-pointer">&lsaquo;</button>
+                                        <button type="button" @click="next()" aria-label="Next phone" class="w-7 h-7 rounded-full bg-white/15 hover:bg-[#FFD814] hover:text-[#131921] border border-white/25 text-white flex items-center justify-center text-xs font-bold backdrop-blur-md transition cursor-pointer">&rsaquo;</button>
+                                    </div>
+                                </div>
+
+                                <!-- 3D Coverflow Stage -->
+                                <div class="phone-slider-3d relative h-[218px] sm:h-[238px] w-full">
+                                    <template x-for="(slide, idx) in slides" :key="idx">
+                                        <a
+                                            :href="slide.url"
+                                            :style="cardStyle(idx)"
+                                            class="phone-slide-3d liquid-glass-slide absolute left-1/2 top-0 w-[68%] sm:w-[275px] rounded-2xl p-3 flex flex-col justify-between h-[210px] sm:h-[230px]"
+                                        >
+                                            <div class="flex items-center justify-between gap-2 relative z-10">
+                                                <span class="text-[10px] font-bold uppercase tracking-wider text-[#93C5FD] truncate" x-text="slide.brand"></span>
+                                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFD814] text-[#131921] shrink-0" x-text="slide.badge"></span>
+                                            </div>
+
+                                            <div class="flex-1 flex items-center justify-center my-1.5 rounded-xl bg-white/95 p-2 shadow-inner overflow-hidden relative z-10">
+                                                <img
+                                                    :src="slide.image"
+                                                    :alt="slide.title"
+                                                    :class="offset(idx) === 0 ? 'phone-float-3d' : ''"
+                                                    class="max-h-24 sm:max-h-28 w-auto object-contain drop-shadow-md"
+                                                >
+                                            </div>
+
+                                            <div class="flex items-center justify-between gap-2 pt-1 relative z-10">
+                                                <div class="min-w-0">
+                                                    <div class="text-xs sm:text-sm font-bold text-white truncate" x-text="slide.title"></div>
+                                                    <div class="text-xs font-extrabold text-[#FFD814]" x-text="slide.price"></div>
+                                                </div>
+                                                <span class="px-2.5 py-1 rounded-full bg-white/20 border border-white/30 text-white text-[10px] font-bold shrink-0">View &rarr;</span>
+                                            </div>
+                                        </a>
+                                    </template>
+                                </div>
+
+                                <!-- Dots -->
+                                <div class="flex items-center justify-center gap-1.5 pt-2">
+                                    <template x-for="(slide, idx) in slides" :key="'dot-' + idx">
+                                        <button
+                                            type="button"
+                                            @click="active = idx"
+                                            :class="active === idx ? 'w-5 bg-[#FFD814]' : 'w-1.5 bg-white/35'"
+                                            class="h-1.5 rounded-full transition-all cursor-pointer"
+                                            :aria-label="'Slide ' + (idx + 1)"
+                                        ></button>
+                                    </template>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
