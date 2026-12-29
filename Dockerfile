@@ -59,33 +59,7 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
 COPY . .
 
 # Optimize studio product images for fast mobile delivery (max 720px, preserving PNG transparency)
-RUN php -r '
-    foreach (glob("public/images/*.{jpg,jpeg,png}", GLOB_BRACE) as $file) {
-        $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-        $src = ($ext === "png") ? @imagecreatefrompng($file) : @imagecreatefromjpeg($file);
-        if (!$src) continue;
-        $w = imagesx($src); $h = imagesy($src);
-        $maxW = 720;
-        $nw = ($w > $maxW) ? $maxW : $w;
-        $nh = (int) round($h * ($nw / $w));
-        $dst = imagecreatetruecolor($nw, $nh);
-        if ($ext === "png") {
-            imagealphablending($dst, false);
-            imagesavealpha($dst, true);
-            $transparent = imagecolorallocatealpha($dst, 0, 0, 0, 127);
-            imagefilledrectangle($dst, 0, 0, $nw, $nh, $transparent);
-        }
-        imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
-        if ($ext === "png") {
-            imagepng($dst, $file, 8);
-        } else {
-            imageinterlace($dst, true);
-            imagejpeg($dst, $file, 80);
-        }
-        imagedestroy($src);
-        imagedestroy($dst);
-    }
-'
+RUN php docker/optimize-images.php
 
 # Finish Composer autoloader and build Vite production CSS/JS
 RUN composer dump-autoload --optimize --no-dev --no-interaction \
