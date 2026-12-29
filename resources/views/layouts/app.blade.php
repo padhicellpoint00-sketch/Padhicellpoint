@@ -38,12 +38,10 @@
 
             <div class="flex items-center space-x-2 sm:space-x-3">
                 <!-- Branch Selector -->
-                @if(auth()->check() && (auth()->user()->tenant_id || session('active_tenant_id')))
+                @if(auth()->check())
                     @php
-                        $navTenantId = session('active_tenant_id', auth()->user()->tenant_id);
-                        $userBranches = \Illuminate\Support\Facades\Cache::remember("admin:branches:{$navTenantId}", 600, function () {
-                            return \App\Models\Branch::where('is_active', true)->orderBy('id')->get();
-                        });
+                        $navTenantId = session('active_tenant_id') ?: auth()->user()->tenant_id ?: \App\Models\Tenant::value('id');
+                        $userBranches = \App\Services\StorefrontCatalogService::cachedAdminBranches($navTenantId ? (int) $navTenantId : null);
                         $activeBranchId = session('active_branch_id', auth()->user()->branch_id);
                     @endphp
                     @if($userBranches->isNotEmpty())

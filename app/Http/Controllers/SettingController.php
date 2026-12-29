@@ -80,7 +80,7 @@ class SettingController extends Controller
         session(['active_branch_id' => $branch->id]);
 
         Cache::forget("admin:branches:{$tenantId}");
-        StorefrontCatalogService::bustCache();
+        StorefrontCatalogService::bustAdminBranches((int) $tenantId);
 
         return back()->with('success', "Branch '{$branch->name}' added successfully.");
     }
@@ -95,7 +95,7 @@ class SettingController extends Controller
         session(['active_branch_id' => $branch->id]);
 
         Cache::forget("admin:branches:{$tenantId}");
-        StorefrontCatalogService::bustCache();
+        StorefrontCatalogService::bustAdminBranches((int) $tenantId);
 
         return back()->with('success', "'{$branch->name}' is now the Head Office / Main Branch.");
     }
@@ -120,7 +120,7 @@ class SettingController extends Controller
         }
 
         Cache::forget("admin:branches:{$tenantId}");
-        StorefrontCatalogService::bustCache();
+        StorefrontCatalogService::bustAdminBranches((int) $tenantId);
 
         return back()->with('success', "Branch '{$name}' removed cleanly.");
     }

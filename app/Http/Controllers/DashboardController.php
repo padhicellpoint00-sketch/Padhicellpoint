@@ -13,15 +13,20 @@ use App\Models\RepairJob;
 use App\Models\Sale;
 use App\Models\StockBalance;
 use App\Models\Supplier;
+use App\Models\Tenant;
+use App\Services\AnalyticsService;
+use App\Services\StorefrontCatalogService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-        $tenantId = session('active_tenant_id', auth()->user()->tenant_id);
+        $tenantId = (int) (session('active_tenant_id')
+            ?: auth()->user()->tenant_id
+            ?: Tenant::value('id')
+            ?: 1);
         $branchId = session('active_branch_id', auth()->user()->branch_id);
 
         $today = now()->toDateString();
@@ -133,12 +138,10 @@ class DashboardController extends Controller
         // Recent Sales
         $recentSales = (clone $salesQuery)->with(['customer', 'items.product'])->latest()->take(5)->get();
 
-        // Available branches for switcher
-        $branches = Cache::remember("admin:branches:{$tenantId}", 600, function () {
-            return Branch::where('is_active', true)->orderBy('id')->get();
-        });
+        // Available branches for switcher (scalar-only cache to avoid Eloquent unserialize errors)
+        $branches = StorefrontCatalogService::cachedAdminBranches($tenantId);
         $currentBranch = $branchId ? $branches->firstWhere('id', (int) $branchId) : null;
-        $analyticsSummary = app(\App\Services\AnalyticsService::class)->summary($tenantId);
+        $analyticsSummary = app(AnalyticsService::class)->summary($tenantId);
 
         return view('dashboard.index', compact(
             'todaySales',

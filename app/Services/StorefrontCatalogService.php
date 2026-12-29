@@ -33,6 +33,44 @@ class StorefrontCatalogService
         Cache::forever('storefront:v', $v + 1);
     }
 
+    /**
+     * Load active branches for the Admin ERP using scalar-only cache arrays
+     * so PostgreSQL/database cache drivers never fail unserializing Eloquent models.
+     */
+    public static function cachedAdminBranches(?int $tenantId): \Illuminate\Support\Collection
+    {
+        if (!$tenantId) {
+            return collect();
+        }
+
+        $rows = Cache::remember("admin:branches_raw:{$tenantId}", 600, function () use ($tenantId) {
+            return Branch::withoutGlobalScope('tenant')
+                ->where('tenant_id', $tenantId)
+                ->where('is_active', true)
+                ->orderByDesc('is_main')
+                ->orderBy('id')
+                ->get(['id', 'name', 'code', 'is_main'])
+                ->map(fn (Branch $b) => [
+                    'id' => (int) $b->id,
+                    'name' => (string) $b->name,
+                    'code' => (string) $b->code,
+                    'is_main' => (bool) $b->is_main,
+                ])
+                ->all();
+        });
+
+        return collect($rows)->map(fn (array $row) => (object) $row);
+    }
+
+    public static function bustAdminBranches(?int $tenantId): void
+    {
+        if ($tenantId) {
+            Cache::forget("admin:branches:{$tenantId}");
+            Cache::forget("admin:branches_raw:{$tenantId}");
+        }
+        self::bustCache();
+    }
+
     private function currentVersion(): int
     {
         return $this->requestVersion ??= self::cacheVersion();
