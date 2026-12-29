@@ -198,6 +198,34 @@ class DatabaseSeeder extends Seeder
         $brandRedmi = Brand::withoutGlobalScope('tenant')->create(['tenant_id' => $tenant->id, 'name' => 'Xiaomi Redmi', 'slug' => 'redmi']);
         $brandBoat = Brand::withoutGlobalScope('tenant')->create(['tenant_id' => $tenant->id, 'name' => 'boAt', 'slug' => 'boat']);
 
+        foreach ([
+            ['slug' => 'xiaomi', 'name' => 'Xiaomi'],
+            ['slug' => 'vivo', 'name' => 'Vivo'],
+            ['slug' => 'oppo', 'name' => 'Oppo'],
+            ['slug' => 'realme', 'name' => 'Realme'],
+            ['slug' => 'poco', 'name' => 'POCO'],
+            ['slug' => 'iqoo', 'name' => 'iQOO'],
+            ['slug' => 'motorola', 'name' => 'Motorola'],
+            ['slug' => 'google', 'name' => 'Google Pixel'],
+            ['slug' => 'nothing', 'name' => 'Nothing'],
+            ['slug' => 'cmf', 'name' => 'CMF by Nothing'],
+            ['slug' => 'infinix', 'name' => 'Infinix'],
+            ['slug' => 'tecno', 'name' => 'Tecno'],
+            ['slug' => 'itel', 'name' => 'itel'],
+            ['slug' => 'lava', 'name' => 'Lava'],
+            ['slug' => 'nokia', 'name' => 'Nokia / HMD'],
+            ['slug' => 'honor', 'name' => 'Honor'],
+            ['slug' => 'asus', 'name' => 'ASUS'],
+            ['slug' => 'sony', 'name' => 'Sony Xperia'],
+            ['slug' => 'micromax', 'name' => 'Micromax'],
+            ['slug' => 'lenovo', 'name' => 'Lenovo'],
+        ] as $androidBrand) {
+            Brand::withoutGlobalScope('tenant')->firstOrCreate(
+                ['tenant_id' => $tenant->id, 'slug' => $androidBrand['slug']],
+                ['name' => $androidBrand['name'], 'is_active' => true]
+            );
+        }
+
         // 5. Products & Variants
         // Product 1: iPhone 15 Pro
         $iphone = Product::withoutGlobalScope('tenant')->create([

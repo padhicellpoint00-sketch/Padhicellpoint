@@ -239,6 +239,21 @@
                     </ul>
                 </div>
 
+                @isset($brands)
+                    @if($brands->count() > 0)
+                        <div class="border-t border-gray-200 pt-4">
+                            <h4 class="font-bold text-xs uppercase tracking-wider text-[#565959] mb-2">Shop by Brand</h4>
+                            <div class="flex flex-wrap gap-1.5">
+                                @foreach($brands as $brandItem)
+                                    <a href="{{ route('shop.index', ['brand' => $brandItem->slug]) }}" class="px-2.5 py-1 rounded-full border border-gray-300 bg-gray-50 hover:bg-[#FFD814] hover:border-[#FCD200] text-xs font-medium text-[#0F1111]">
+                                        {{ $brandItem->name }}
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                @endisset
+
                 <div class="border-t border-gray-200 pt-4">
                     <h4 class="font-bold text-xs uppercase tracking-wider text-[#565959] mb-2">Your Account</h4>
                     <ul class="space-y-1">
