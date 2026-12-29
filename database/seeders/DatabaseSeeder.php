@@ -85,14 +85,14 @@ class DatabaseSeeder extends Seeder
             'is_active' => true,
         ]);
 
-        // 2. Platform Super Admin (No tenant, platform level)
-        User::create([
-            'name' => 'Platform Super Admin',
-            'email' => 'superadmin@webotapp.com',
+        // 2. Super Admin (Only admin account controlling the entire website & ERP)
+        $superAdmin = User::create([
+            'name' => 'Padhi Cell Point Super Admin',
+            'email' => env('SUPER_ADMIN_EMAIL', 'padhicellpoint00@gmail.com'),
             'phone' => '+91 98200 12345',
             'role' => 'super_admin',
             'is_active' => true,
-            'password' => Hash::make('password123'),
+            'password' => Hash::make(env('SUPER_ADMIN_PASSWORD', 'ChangeMe@1234')),
         ]);
 
         // 3. Demo Tenant
@@ -157,50 +157,11 @@ class DatabaseSeeder extends Seeder
             'is_active' => true,
         ]);
 
-        // Users (staff accounts disabled; Super Admin controls entire website & ERP)
-        $owner = User::create([
-            'tenant_id' => $tenant->id,
-            'branch_id' => $branch1->id,
-            'name' => 'Rajesh Sharma (Owner)',
-            'email' => 'owner@webotapp.com',
-            'phone' => '+91 98200 55501',
-            'role' => 'business_owner',
-            'is_active' => false,
-            'password' => Hash::make('password123'),
-        ]);
-
-        $manager = User::create([
-            'tenant_id' => $tenant->id,
-            'branch_id' => $branch1->id,
-            'name' => 'Vikram Malhotra (Store Manager)',
-            'email' => 'manager@webotapp.com',
-            'phone' => '+91 98200 55502',
-            'role' => 'store_manager',
-            'is_active' => false,
-            'password' => Hash::make('password123'),
-        ]);
-
-        $sales = User::create([
-            'tenant_id' => $tenant->id,
-            'branch_id' => $branch1->id,
-            'name' => 'Sneha Kulkarni (Sales / Cashier)',
-            'email' => 'sales@webotapp.com',
-            'phone' => '+91 98200 55503',
-            'role' => 'sales_executive',
-            'is_active' => false,
-            'password' => Hash::make('password123'),
-        ]);
-
-        $technician = User::create([
-            'tenant_id' => $tenant->id,
-            'branch_id' => $branch1->id,
-            'name' => 'Mohd Imran (Lead Technician)',
-            'email' => 'tech@webotapp.com',
-            'phone' => '+91 98200 55504',
-            'role' => 'repair_technician',
-            'is_active' => false,
-            'password' => Hash::make('password123'),
-        ]);
+        // Only Super Admin account is seeded (all demo staff accounts removed)
+        $owner = $superAdmin;
+        $manager = $superAdmin;
+        $sales = $superAdmin;
+        $technician = $superAdmin;
 
         // Initialize Chart of Accounts
         $accountingService = app(AccountingService::class);
