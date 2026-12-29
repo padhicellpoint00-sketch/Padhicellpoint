@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 
 class ProductController extends Controller
 {
@@ -78,7 +79,15 @@ class ProductController extends Controller
             'min_stock' => 'nullable|integer|min:0',
             'reorder_qty' => 'nullable|integer|min:0',
             'unit' => 'nullable|string|max:20',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'is_featured' => 'nullable|boolean',
         ]);
+
+        unset($validated['image']);
+        if ($request->hasFile('image')) {
+            $validated['image_path'] = $this->encodeUploadedImage($request->file('image'));
+        }
+        $validated['is_featured'] = $request->boolean('is_featured');
 
         $product = Product::create($validated);
 
@@ -137,7 +146,19 @@ class ProductController extends Controller
             'min_stock' => 'nullable|integer|min:0',
             'reorder_qty' => 'nullable|integer|min:0',
             'is_active' => 'boolean',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'remove_image' => 'nullable|boolean',
+            'is_featured' => 'nullable|boolean',
         ]);
+
+        unset($validated['image'], $validated['remove_image']);
+        if ($request->boolean('remove_image')) {
+            $validated['image_path'] = null;
+        }
+        if ($request->hasFile('image')) {
+            $validated['image_path'] = $this->encodeUploadedImage($request->file('image'));
+        }
+        $validated['is_featured'] = $request->boolean('is_featured');
 
         $product->update($validated);
 
@@ -148,5 +169,59 @@ class ProductController extends Controller
     {
         $product->delete();
         return redirect()->route('products.index')->with('success', 'Product deleted successfully.');
+    }
+
+    /**
+     * Compress and encode an uploaded product image as a database-persisted data URI.
+     */
+    private function encodeUploadedImage(UploadedFile $file): string
+    {
+        $raw = file_get_contents($file->getRealPath());
+        $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'jpg');
+        $fallbackMime = $file->getMimeType() ?: 'image/jpeg';
+
+        if (!function_exists('imagecreatefromstring')) {
+            return 'data:' . $fallbackMime . ';base64,' . base64_encode($raw);
+        }
+
+        $src = @imagecreatefromstring($raw);
+        if (!$src) {
+            return 'data:' . $fallbackMime . ';base64,' . base64_encode($raw);
+        }
+
+        $w = imagesx($src);
+        $h = imagesy($src);
+        $maxW = 900;
+        $nw = ($w > $maxW) ? $maxW : $w;
+        $nh = max(1, (int) round($h * ($nw / max(1, $w))));
+
+        $dst = imagecreatetruecolor($nw, $nh);
+        $isPng = $ext === 'png';
+        if ($isPng) {
+            imagealphablending($dst, false);
+            imagesavealpha($dst, true);
+            $transparent = imagecolorallocatealpha($dst, 0, 0, 0, 127);
+            imagefilledrectangle($dst, 0, 0, $nw, $nh, $transparent);
+        } else {
+            $white = imagecolorallocate($dst, 255, 255, 255);
+            imagefilledrectangle($dst, 0, 0, $nw, $nh, $white);
+        }
+
+        imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
+
+        ob_start();
+        if ($isPng) {
+            imagepng($dst, null, 7);
+            $mime = 'image/png';
+        } else {
+            imagejpeg($dst, null, 82);
+            $mime = 'image/jpeg';
+        }
+        $encoded = ob_get_clean();
+
+        imagedestroy($src);
+        imagedestroy($dst);
+
+        return 'data:' . $mime . ';base64,' . base64_encode($encoded ?: $raw);
     }
 }

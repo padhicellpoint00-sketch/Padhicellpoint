@@ -241,4 +241,41 @@ class StorefrontTest extends TestCase
             ->assertSee($job->job_number)
             ->assertSee('Galaxy S23');
     }
+
+    public function test_admin_can_upload_original_product_image_from_local_storage(): void
+    {
+        $admin = \App\Models\User::create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Super Admin',
+            'email' => 'sa@padhicellpoint.com',
+            'password' => bcrypt('secret123'),
+            'role' => 'super_admin',
+            'is_active' => true,
+        ]);
+
+        $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+        $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('moto.png', $pngBytes);
+
+        $this->actingAs($admin)
+            ->post('/products', [
+                'name' => 'Motorola Edge 50 Pro',
+                'type' => 'serialized',
+                'category_id' => $this->phone->category_id,
+                'brand_id' => $this->phone->brand_id,
+                'purchase_price' => 25000,
+                'selling_price' => 29999,
+                'mrp' => 31999,
+                'gst_rate' => 18.00,
+                'image' => $file,
+            ])
+            ->assertRedirect('/products');
+
+        $uploaded = Product::where('name', 'Motorola Edge 50 Pro')->firstOrFail();
+        $this->assertNotNull($uploaded->image_path);
+        $this->assertStringStartsWith('data:image/', $uploaded->image_path);
+
+        $this->get('/shop/' . $uploaded->id)
+            ->assertOk()
+            ->assertSee($uploaded->image_path, false);
+    }
 }

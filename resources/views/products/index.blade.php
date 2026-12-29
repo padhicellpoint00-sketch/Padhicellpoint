@@ -77,15 +77,22 @@
                     @forelse($products as $p)
                         <tr class="hover:bg-slate-50/80 transition">
                             <td>
-                                <div class="font-bold text-slate-900">{{ $p->name }}</div>
-                                <div class="text-[10px] text-slate-400 font-mono">
-                                    SKU: {{ $p->sku ?: '-' }} | Barcode: {{ $p->barcode ?: '-' }}
-                                </div>
-                                @if($p->variants->count() > 0)
-                                    <div class="text-[10px] text-indigo-600 font-medium mt-0.5">
-                                        {{ $p->variants->count() }} variant(s): {{ $p->variants->pluck('name')->join(', ') }}
+                                <div class="flex items-center gap-2.5">
+                                    @if($p->image_path)
+                                        <img src="{{ (str_starts_with($p->image_path, 'http') || str_starts_with($p->image_path, 'data:image/')) ? $p->image_path : asset('storage/' . ltrim($p->image_path, '/')) }}" alt="{{ $p->name }}" class="w-9 h-9 object-contain rounded border border-slate-200 bg-white p-0.5 shrink-0">
+                                    @endif
+                                    <div>
+                                        <div class="font-bold text-slate-900">{{ $p->name }}</div>
+                                        <div class="text-[10px] text-slate-400 font-mono">
+                                            SKU: {{ $p->sku ?: '-' }} | Barcode: {{ $p->barcode ?: '-' }}
+                                        </div>
+                                        @if($p->variants->count() > 0)
+                                            <div class="text-[10px] text-indigo-600 font-medium mt-0.5">
+                                                {{ $p->variants->count() }} variant(s): {{ $p->variants->pluck('name')->join(', ') }}
+                                            </div>
+                                        @endif
                                     </div>
-                                @endif
+                                </div>
                             </td>
                             <td>
                                 <div class="font-medium text-slate-800">{{ $p->category?->name ?: 'Uncategorized' }}</div>

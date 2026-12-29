@@ -12,11 +12,22 @@
         <a href="{{ route('products.index') }}" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium">&larr; Back to Catalog</a>
     </div>
 
-    <form action="{{ route('products.store') }}" method="POST" class="bg-white rounded border border-slate-200 p-4 shadow-sm text-xs space-y-4" x-data="{
+    <form action="{{ route('products.store') }}" method="POST" enctype="multipart/form-data" class="bg-white rounded border border-slate-200 p-4 shadow-sm text-xs space-y-4" x-data="{
         type: 'serialized',
-        variants: []
+        variants: [],
+        imagePreview: null,
+        previewFile(e) {
+            const f = e.target.files[0];
+            this.imagePreview = f ? URL.createObjectURL(f) : null;
+        }
     }">
         @csrf
+
+        @if ($errors->any())
+            <div class="bg-rose-50 border border-rose-200 text-rose-700 px-3 py-2 rounded text-xs">
+                {{ $errors->first() }}
+            </div>
+        @endif
 
         <!-- Product Classification -->
         <div>
@@ -67,6 +78,23 @@
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1">Barcode / EAN</label>
                     <input type="text" name="barcode" placeholder="Scan or enter barcode" class="w-full px-2.5 py-1.5 rounded bg-slate-50 border border-slate-300 text-xs">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3 pt-3 border-t border-slate-100 items-center">
+                <div class="sm:col-span-2">
+                    <label for="product-image-create" class="block font-semibold text-slate-700 mb-1">Original Product Photo (Select from Phone / Local Storage)</label>
+                    <input id="product-image-create" type="file" name="image" accept="image/jpeg,image/png,image/webp" @change="previewFile($event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer border border-slate-300 rounded bg-slate-50 p-1">
+                    <p class="text-[10px] text-slate-500 mt-1">JPG, PNG, or WebP up to 5MB. Shown on the storefront &amp; product page.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <template x-if="imagePreview">
+                        <img :src="imagePreview" alt="Selected preview" class="w-16 h-16 object-contain rounded border border-slate-200 bg-white p-1">
+                    </template>
+                    <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+                        <input type="checkbox" name="is_featured" value="1" class="rounded border-slate-300 text-indigo-600">
+                        <span>Featured on Storefront</span>
+                    </label>
                 </div>
             </div>
         </div>

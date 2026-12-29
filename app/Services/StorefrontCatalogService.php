@@ -35,7 +35,7 @@ class StorefrontCatalogService
     public function galleryFor(Product $product): array
     {
         if (!empty($product->image_path)) {
-            $customUrl = str_starts_with($product->image_path, 'http')
+            $customUrl = (str_starts_with($product->image_path, 'http') || str_starts_with($product->image_path, 'data:image/'))
                 ? $product->image_path
                 : asset('storage/' . ltrim($product->image_path, '/'));
 
