@@ -347,8 +347,8 @@
                     </div>
                 @endif
 
-                <!-- Online Repair Center (4 Service Cards + Book Online + Live Tracker) -->
-                <div class="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 space-y-5">
+                <!-- Online Repair Center (Interactive Visual Repair Tabs + Live Tracker) -->
+                <div class="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 space-y-5" x-data="{ activeRepair: 'display' }">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-200 pb-4">
                         <div>
                             <span class="text-[11px] font-bold uppercase tracking-wider text-[#007185]">Certified Mobile Repair Lab</span>
@@ -356,7 +356,7 @@
                                 Broken Screen or Battery Issue? Book Repair Online
                             </h2>
                             <p class="text-xs text-[#565959] mt-1">
-                                Genuine OEM spares, 30-minute express service &amp; 90-day warranty. Book online or track your repair ticket live.
+                                Tap any issue below to preview service details, pricing &amp; turnaround time, or track your existing repair ticket.
                             </p>
                         </div>
                         <div class="flex flex-wrap gap-2 shrink-0">
@@ -369,31 +369,214 @@
                         </div>
                     </div>
 
-                    <!-- 4 Repair Matrix Cards -->
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                        <a href="{{ route('shop.repair', ['issue' => 'Display & Glass Repair']) }}" class="border border-gray-200 hover:border-[#007185] rounded-xl p-3.5 sm:p-4 bg-[#F7F8F8] hover:bg-white transition space-y-1.5">
-                            <div class="text-xs sm:text-sm font-bold text-[#0F1111]">Display &amp; Glass Repair</div>
-                            <p class="text-[11px] text-[#565959]">Original OLED &amp; LCD panels for iPhone, Samsung &amp; OnePlus.</p>
-                            <div class="text-xs font-bold text-[#007185]">From ₹1,499 &bull; 90-Day Warranty</div>
-                        </a>
+                    <!-- 4 Visual Thumbnail Tabs -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3" role="tablist" aria-label="Repair Service Categories">
+                        <button
+                            type="button"
+                            role="tab"
+                            :aria-selected="activeRepair === 'display'"
+                            @click="activeRepair = 'display'"
+                            :class="activeRepair === 'display'
+                                ? 'border-[#007185] bg-[#F0F8FA] ring-1 ring-[#007185]'
+                                : 'border-gray-200 bg-[#F7F8F8] hover:bg-white hover:border-gray-300'"
+                            class="border rounded-xl p-2.5 sm:p-3 text-left flex items-center gap-2.5 transition cursor-pointer"
+                        >
+                            <img src="{{ asset('images/repair-display.jpg') }}" alt="Display &amp; Glass Repair" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white border border-gray-200 object-contain p-1 shrink-0" loading="lazy">
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-bold text-[#0F1111] truncate">Screen &amp; Glass</div>
+                                <div class="text-[11px] font-bold text-[#007185]">From ₹1,499</div>
+                                <div class="text-[10px] text-[#565959] truncate">90-Day Warranty</div>
+                            </div>
+                        </button>
 
-                        <a href="{{ route('shop.repair', ['issue' => 'Battery Health Restoration']) }}" class="border border-gray-200 hover:border-[#007185] rounded-xl p-3.5 sm:p-4 bg-[#F7F8F8] hover:bg-white transition space-y-1.5">
-                            <div class="text-xs sm:text-sm font-bold text-[#0F1111]">Battery Replacement</div>
-                            <p class="text-[11px] text-[#565959]">High-density OEM batteries to restore 100% health &amp; backup.</p>
-                            <div class="text-xs font-bold text-[#007600]">From ₹999 &bull; 30-Min Service</div>
-                        </a>
+                        <button
+                            type="button"
+                            role="tab"
+                            :aria-selected="activeRepair === 'battery'"
+                            @click="activeRepair = 'battery'"
+                            :class="activeRepair === 'battery'
+                                ? 'border-[#007185] bg-[#F0F8FA] ring-1 ring-[#007185]'
+                                : 'border-gray-200 bg-[#F7F8F8] hover:bg-white hover:border-gray-300'"
+                            class="border rounded-xl p-2.5 sm:p-3 text-left flex items-center gap-2.5 transition cursor-pointer"
+                        >
+                            <img src="{{ asset('images/repair-battery.jpg') }}" alt="Battery Replacement" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white border border-gray-200 object-contain p-1 shrink-0" loading="lazy">
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-bold text-[#0F1111] truncate">Battery Issue</div>
+                                <div class="text-[11px] font-bold text-[#007600]">From ₹999</div>
+                                <div class="text-[10px] text-[#565959] truncate">30-Min Express</div>
+                            </div>
+                        </button>
 
-                        <a href="{{ route('shop.repair', ['issue' => 'Charging Port & Mic']) }}" class="border border-gray-200 hover:border-[#007185] rounded-xl p-3.5 sm:p-4 bg-[#F7F8F8] hover:bg-white transition space-y-1.5">
-                            <div class="text-xs sm:text-sm font-bold text-[#0F1111]">Charging Port &amp; Mic</div>
-                            <p class="text-[11px] text-[#565959]">Type-C/Lightning port fix, moisture &amp; speaker clarity.</p>
-                            <div class="text-xs font-bold text-[#B12704]">From ₹699 &bull; Same-Day Ready</div>
-                        </a>
+                        <button
+                            type="button"
+                            role="tab"
+                            :aria-selected="activeRepair === 'charging'"
+                            @click="activeRepair = 'charging'"
+                            :class="activeRepair === 'charging'
+                                ? 'border-[#007185] bg-[#F0F8FA] ring-1 ring-[#007185]'
+                                : 'border-gray-200 bg-[#F7F8F8] hover:bg-white hover:border-gray-300'"
+                            class="border rounded-xl p-2.5 sm:p-3 text-left flex items-center gap-2.5 transition cursor-pointer"
+                        >
+                            <img src="{{ asset('images/repair-charging.jpg') }}" alt="Charging Port &amp; Mic" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white border border-gray-200 object-contain p-1 shrink-0" loading="lazy">
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-bold text-[#0F1111] truncate">Charging &amp; Mic</div>
+                                <div class="text-[11px] font-bold text-[#B12704]">From ₹699</div>
+                                <div class="text-[10px] text-[#565959] truncate">Same-Day Ready</div>
+                            </div>
+                        </button>
 
-                        <a href="{{ route('shop.repair', ['issue' => 'Water Damage & IC Repair']) }}" class="border border-gray-200 hover:border-[#007185] rounded-xl p-3.5 sm:p-4 bg-[#F7F8F8] hover:bg-white transition space-y-1.5">
-                            <div class="text-xs sm:text-sm font-bold text-[#0F1111]">Water &amp; IC Repair</div>
-                            <p class="text-[11px] text-[#565959]">Micro-soldering, logic board, power IC &amp; data recovery.</p>
-                            <div class="text-xs font-bold text-[#007185]">Free Initial Diagnostic</div>
-                        </a>
+                        <button
+                            type="button"
+                            role="tab"
+                            :aria-selected="activeRepair === 'ic'"
+                            @click="activeRepair = 'ic'"
+                            :class="activeRepair === 'ic'
+                                ? 'border-[#007185] bg-[#F0F8FA] ring-1 ring-[#007185]'
+                                : 'border-gray-200 bg-[#F7F8F8] hover:bg-white hover:border-gray-300'"
+                            class="border rounded-xl p-2.5 sm:p-3 text-left flex items-center gap-2.5 transition cursor-pointer"
+                        >
+                            <img src="{{ asset('images/repair-ic.jpg') }}" alt="Water &amp; IC Repair" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white border border-gray-200 object-contain p-1 shrink-0" loading="lazy">
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-bold text-[#0F1111] truncate">Water &amp; IC</div>
+                                <div class="text-[11px] font-bold text-[#007185]">Free Checkup</div>
+                                <div class="text-[10px] text-[#565959] truncate">Data Recovery</div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Interactive Visual Tab Detail Panels -->
+                    <div class="border border-gray-200 rounded-xl bg-[#F7F8F8] p-4 sm:p-5">
+                        <!-- Panel 1: Display & Glass -->
+                        <div x-show="activeRepair === 'display'" class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center" role="tabpanel">
+                            <div class="md:col-span-5 bg-white border border-gray-200 rounded-xl p-3 flex items-center justify-center h-44 sm:h-52">
+                                <img src="{{ asset('images/repair-display.jpg') }}" alt="Display &amp; Glass Repair" class="max-h-full w-auto object-contain">
+                            </div>
+                            <div class="md:col-span-7 space-y-3">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-[#007185] text-[10px] font-bold uppercase">Most Booked</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#007600] text-[10px] font-bold">90-Day Replacement Warranty</span>
+                                </div>
+                                <h3 class="font-display font-bold text-base sm:text-xl text-[#0F1111]">Display &amp; Cracked Glass Repair</h3>
+                                <p class="text-xs sm:text-sm text-[#565959]">Original OLED, AMOLED &amp; LCD screen replacements for Apple iPhone, Samsung Galaxy, OnePlus, Xiaomi, Vivo, Oppo &amp; all Android smartphones.</p>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div class="bg-white border border-gray-200 rounded-lg px-3 py-2">
+                                        <span class="text-[10px] text-[#565959] block">Starting Price</span>
+                                        <strong class="text-[#0F1111]">From ₹1,499</strong>
+                                    </div>
+                                    <div class="bg-white border border-gray-200 rounded-lg px-3 py-2">
+                                        <span class="text-[10px] text-[#565959] block">Repair Time</span>
+                                        <strong class="text-[#007600]">30 – 45 Minutes</strong>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <a href="{{ route('shop.repair', ['issue' => 'Display & Glass Repair']) }}" class="btn-amz-yellow px-5 py-2 text-xs font-bold">
+                                        Book Screen Repair &rarr;
+                                    </a>
+                                    <a href="https://wa.me/{{ $waPhone }}?text={{ urlencode('Hello Padhi Cell Point, I need a Display / Broken Screen repair quote for my phone.') }}" target="_blank" rel="noopener" class="px-4 py-2 rounded-full border border-[#D5D9D9] bg-white hover:bg-gray-100 text-[#0F1111] text-xs font-semibold">
+                                        Get Quote on WhatsApp
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel 2: Battery Replacement -->
+                        <div x-show="activeRepair === 'battery'" x-cloak class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center" role="tabpanel">
+                            <div class="md:col-span-5 bg-white border border-gray-200 rounded-xl p-3 flex items-center justify-center h-44 sm:h-52">
+                                <img src="{{ asset('images/repair-battery.jpg') }}" alt="Battery Replacement" class="max-h-full w-auto object-contain">
+                            </div>
+                            <div class="md:col-span-7 space-y-3">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#007600] text-[10px] font-bold uppercase">30-Min Express</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-[#007185] text-[10px] font-bold">100% Battery Health</span>
+                                </div>
+                                <h3 class="font-display font-bold text-base sm:text-xl text-[#0F1111]">Battery Replacement &amp; Fast Drain Fix</h3>
+                                <p class="text-xs sm:text-sm text-[#565959]">High-density genuine OEM batteries for fast draining, swollen battery, or overheating phones — zero data loss, same-hour pickup.</p>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div class="bg-white border border-gray-200 rounded-lg px-3 py-2">
+                                        <span class="text-[10px] text-[#565959] block">Starting Price</span>
+                                        <strong class="text-[#0F1111]">From ₹999</strong>
+                                    </div>
+                                    <div class="bg-white border border-gray-200 rounded-lg px-3 py-2">
+                                        <span class="text-[10px] text-[#565959] block">Repair Time</span>
+                                        <strong class="text-[#007600]">30 Minutes</strong>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <a href="{{ route('shop.repair', ['issue' => 'Battery Health Restoration']) }}" class="btn-amz-yellow px-5 py-2 text-xs font-bold">
+                                        Book Battery Repair &rarr;
+                                    </a>
+                                    <a href="https://wa.me/{{ $waPhone }}?text={{ urlencode('Hello Padhi Cell Point, I want to replace my phone battery.') }}" target="_blank" rel="noopener" class="px-4 py-2 rounded-full border border-[#D5D9D9] bg-white hover:bg-gray-100 text-[#0F1111] text-xs font-semibold">
+                                        Get Quote on WhatsApp
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel 3: Charging Port & Mic -->
+                        <div x-show="activeRepair === 'charging'" x-cloak class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center" role="tabpanel">
+                            <div class="md:col-span-5 bg-white border border-gray-200 rounded-xl p-3 flex items-center justify-center h-44 sm:h-52">
+                                <img src="{{ asset('images/repair-charging.jpg') }}" alt="Charging Port &amp; Mic Repair" class="max-h-full w-auto object-contain">
+                            </div>
+                            <div class="md:col-span-7 space-y-3">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-[#B12704] text-[10px] font-bold uppercase">Budget Express Fix</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#007600] text-[10px] font-bold">Fast Charging Verified</span>
+                                </div>
+                                <h3 class="font-display font-bold text-base sm:text-xl text-[#0F1111]">Charging Port, Mic &amp; Speaker Fix</h3>
+                                <p class="text-xs sm:text-sm text-[#565959]">Loose Type-C or Lightning charging jack, slow charging fault, low call volume, or mic clarity restored cleanly on the same day.</p>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div class="bg-white border border-gray-200 rounded-lg px-3 py-2">
+                                        <span class="text-[10px] text-[#565959] block">Starting Price</span>
+                                        <strong class="text-[#0F1111]">From ₹699</strong>
+                                    </div>
+                                    <div class="bg-white border border-gray-200 rounded-lg px-3 py-2">
+                                        <span class="text-[10px] text-[#565959] block">Repair Time</span>
+                                        <strong class="text-[#007600]">Same-Day Service</strong>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <a href="{{ route('shop.repair', ['issue' => 'Charging Port & Mic']) }}" class="btn-amz-yellow px-5 py-2 text-xs font-bold">
+                                        Book Charging Repair &rarr;
+                                    </a>
+                                    <a href="https://wa.me/{{ $waPhone }}?text={{ urlencode('Hello Padhi Cell Point, my phone has a charging port / mic issue.') }}" target="_blank" rel="noopener" class="px-4 py-2 rounded-full border border-[#D5D9D9] bg-white hover:bg-gray-100 text-[#0F1111] text-xs font-semibold">
+                                        Get Quote on WhatsApp
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel 4: Water Damage & IC -->
+                        <div x-show="activeRepair === 'ic'" x-cloak class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center" role="tabpanel">
+                            <div class="md:col-span-5 bg-white border border-gray-200 rounded-xl p-3 flex items-center justify-center h-44 sm:h-52">
+                                <img src="{{ asset('images/repair-ic.jpg') }}" alt="Water Damage &amp; IC Repair" class="max-h-full w-auto object-contain">
+                            </div>
+                            <div class="md:col-span-7 space-y-3">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-[#007185] text-[10px] font-bold uppercase">Chip-Level Lab</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#007600] text-[10px] font-bold">Free Initial Checkup</span>
+                                </div>
+                                <h3 class="font-display font-bold text-base sm:text-xl text-[#0F1111]">Water Damage, Motherboard &amp; IC Repair</h3>
+                                <p class="text-xs sm:text-sm text-[#565959]">Dead phone diagnostics, ultrasonic water-damage cleaning, power IC / network IC micro-soldering, and safe photo/data recovery.</p>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div class="bg-white border border-gray-200 rounded-lg px-3 py-2">
+                                        <span class="text-[10px] text-[#565959] block">Inspection Fee</span>
+                                        <strong class="text-[#007185]">Free Diagnostic</strong>
+                                    </div>
+                                    <div class="bg-white border border-gray-200 rounded-lg px-3 py-2">
+                                        <span class="text-[10px] text-[#565959] block">Approval First</span>
+                                        <strong class="text-[#0F1111]">Quote Before Repair</strong>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <a href="{{ route('shop.repair', ['issue' => 'Water Damage & IC Repair']) }}" class="btn-amz-yellow px-5 py-2 text-xs font-bold">
+                                        Book Free Diagnostic &rarr;
+                                    </a>
+                                    <a href="https://wa.me/{{ $waPhone }}?text={{ urlencode('Hello Padhi Cell Point, I need a motherboard / water damage diagnostic check.') }}" target="_blank" rel="noopener" class="px-4 py-2 rounded-full border border-[#D5D9D9] bg-white hover:bg-gray-100 text-[#0F1111] text-xs font-semibold">
+                                        Get Quote on WhatsApp
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Inline Quick Ticket Tracker -->
