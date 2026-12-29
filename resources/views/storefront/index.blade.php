@@ -17,6 +17,174 @@
 
     <main class="flex-1">
         @if(!$hasActiveFilter)
+            @php
+                $topPhones = collect($categoryShelves[0]['items'] ?? [])
+                    ->merge($products->take(6))
+                    ->unique('id')
+                    ->take(6);
+
+                $slides3d = $topPhones->map(function ($p) use ($catalog) {
+                    $stockQty = $catalog->liveStock($p);
+                    return [
+                        'title' => $p->name,
+                        'brand' => $p->brand->name ?? 'Smartphone',
+                        'price' => '₹' . number_format((float) $p->selling_price, 0),
+                        'badge' => $stockQty > 0 ? 'In Stock' : 'New Arrival',
+                        'image' => $catalog->primaryImageFor($p),
+                        'url' => route('shop.show', $p->id),
+                    ];
+                })->values()->all();
+
+                $showcaseDefaults = [
+                    [
+                        'title' => 'Apple iPhone Pro Flagships',
+                        'brand' => 'Apple Store',
+                        'price' => 'Genuine GST Bill',
+                        'badge' => 'Featured',
+                        'image' => asset('images/featured-desert-dual.jpg'),
+                        'url' => route('shop.index', ['brand' => 'apple']),
+                    ],
+                    [
+                        'title' => 'Samsung & Android 5G',
+                        'brand' => 'Samsung Galaxy',
+                        'price' => 'No-Cost EMI',
+                        'badge' => 'Top Rated',
+                        'image' => asset('images/featured-iphone-3d.jpg'),
+                        'url' => route('shop.index', ['brand' => 'samsung']),
+                    ],
+                    [
+                        'title' => 'OnePlus, Vivo, Oppo & More',
+                        'brand' => 'All Android 5G',
+                        'price' => 'Store Warranty',
+                        'badge' => '28 Brands',
+                        'image' => asset('images/oneplus-studio.jpg'),
+                        'url' => route('shop.index', ['category' => 'smartphones']),
+                    ],
+                ];
+
+                foreach ($showcaseDefaults as $extra) {
+                    if (count($slides3d) >= 4) {
+                        break;
+                    }
+                    $slides3d[] = $extra;
+                }
+            @endphp
+
+            <!-- Top Smartphones 3D Motion Slider (Directly Below Header) -->
+            <section
+                class="bg-[#F7F8F8] border-b border-gray-200 py-3.5 sm:py-4 overflow-hidden"
+                x-data='{
+                    slides: @json($slides3d),
+                    active: 0,
+                    timer: null,
+                    touchX: 0,
+                    start() {
+                        if (this.slides.length <= 1) return;
+                        this.stop();
+                        this.timer = setInterval(() => this.next(), 3600);
+                    },
+                    stop() {
+                        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+                    },
+                    next() {
+                        this.active = (this.active + 1) % this.slides.length;
+                    },
+                    prev() {
+                        this.active = (this.active - 1 + this.slides.length) % this.slides.length;
+                    },
+                    offset(idx) {
+                        const len = this.slides.length;
+                        let diff = idx - this.active;
+                        if (diff > len / 2) diff -= len;
+                        if (diff < -len / 2) diff += len;
+                        return diff;
+                    },
+                    cardStyle(idx) {
+                        const d = this.offset(idx);
+                        if (d === 0) {
+                            return "transform: translateX(-50%) translateZ(40px) scale(1) rotateY(0deg); opacity: 1; z-index: 30;";
+                        }
+                        if (d === -1) {
+                            return "transform: translateX(-118%) translateZ(-60px) scale(0.84) rotateY(18deg); opacity: 0.72; z-index: 20;";
+                        }
+                        if (d === 1) {
+                            return "transform: translateX(18%) translateZ(-60px) scale(0.84) rotateY(-18deg); opacity: 0.72; z-index: 20;";
+                        }
+                        const dir = d < 0 ? "-150%" : "50%";
+                        return `transform: translateX(${dir}) translateZ(-140px) scale(0.7); opacity: 0; z-index: 10; pointer-events: none;`;
+                    }
+                }'
+                x-init="start()"
+                @mouseenter="stop()"
+                @mouseleave="start()"
+                @touchstart.passive="stop(); touchX = $event.touches[0].clientX"
+                @touchend.passive="
+                    const dx = $event.changedTouches[0].clientX - touchX;
+                    if (dx < -35) next();
+                    else if (dx > 35) prev();
+                    start();
+                "
+            >
+                <div class="max-w-7xl mx-auto px-3 sm:px-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-[#2864E8] animate-pulse"></span>
+                            <h2 class="font-display font-bold text-xs sm:text-sm uppercase tracking-wider text-[#131921]">Top Smartphones 3D Showcase</h2>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" @click="prev()" aria-label="Previous phone" class="w-7 h-7 rounded-full bg-white border border-gray-300 hover:bg-[#FFD814] text-[#0F1111] flex items-center justify-center text-xs font-bold shadow-xs cursor-pointer">&lsaquo;</button>
+                            <button type="button" @click="next()" aria-label="Next phone" class="w-7 h-7 rounded-full bg-white border border-gray-300 hover:bg-[#FFD814] text-[#0F1111] flex items-center justify-center text-xs font-bold shadow-xs cursor-pointer">&rsaquo;</button>
+                        </div>
+                    </div>
+
+                    <!-- 3D Coverflow Stage -->
+                    <div class="phone-slider-3d relative h-[215px] sm:h-[235px] w-full">
+                        <template x-for="(slide, idx) in slides" :key="idx">
+                            <a
+                                :href="slide.url"
+                                :style="cardStyle(idx)"
+                                class="phone-slide-3d absolute left-1/2 top-0 w-[68%] sm:w-[340px] bg-white border border-gray-200 rounded-2xl p-3 sm:p-3.5 shadow-md flex flex-col justify-between h-[205px] sm:h-[225px]"
+                            >
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#007185] truncate" x-text="slide.brand"></span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFD814] text-[#131921] shrink-0" x-text="slide.badge"></span>
+                                </div>
+
+                                <div class="flex-1 flex items-center justify-center py-1 overflow-hidden">
+                                    <img
+                                        :src="slide.image"
+                                        :alt="slide.title"
+                                        :class="offset(idx) === 0 ? 'phone-float-3d' : ''"
+                                        class="max-h-24 sm:max-h-28 w-auto object-contain drop-shadow-md"
+                                    >
+                                </div>
+
+                                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-gray-100">
+                                    <div class="min-w-0">
+                                        <div class="text-xs sm:text-sm font-bold text-[#0F1111] truncate" x-text="slide.title"></div>
+                                        <div class="text-xs font-extrabold text-[#B12704]" x-text="slide.price"></div>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full bg-[#232F3E] text-white text-[10px] font-bold shrink-0">View &rarr;</span>
+                                </div>
+                            </a>
+                        </template>
+                    </div>
+
+                    <!-- Dots -->
+                    <div class="flex items-center justify-center gap-1.5 pt-1">
+                        <template x-for="(slide, idx) in slides" :key="'dot-' + idx">
+                            <button
+                                type="button"
+                                @click="active = idx"
+                                :class="active === idx ? 'w-5 bg-[#232F3E]' : 'w-1.5 bg-gray-300'"
+                                class="h-1.5 rounded-full transition-all cursor-pointer"
+                                :aria-label="'Slide ' + (idx + 1)"
+                            ></button>
+                        </template>
+                    </div>
+                </div>
+            </section>
+
             <!-- Hero Promotional Banner (Dark Navy Gradient + Subtle Blue Spotlight + iPhone & Android Flagships) -->
             <section class="amz-hero-banner text-white">
                 <div class="max-w-7xl mx-auto px-4 py-8 sm:py-12">
@@ -178,45 +346,20 @@
                 </div>
             </section>
 
-            <!-- Curated Real DB Category Shelves -->
-            <section class="bg-[#F7F8F8] py-6 space-y-6 border-b border-gray-200">
-                <div class="max-w-7xl mx-auto px-3 sm:px-4 space-y-6">
-                    @foreach($categoryShelves as $shelf)
-                        @if($shelf['items']->count() > 0)
-                            <div class="bg-white border border-gray-200 rounded-xl p-4 sm:p-5 space-y-4">
-                                <div class="flex items-baseline justify-between gap-3">
-                                    <div>
-                                        <h2 class="font-display font-bold text-base sm:text-xl text-[#0F1111]">{{ $shelf['title'] }}</h2>
-                                        <p class="text-[11px] sm:text-xs text-[#565959]">{{ $shelf['subtitle'] }}</p>
-                                    </div>
-                                    <a href="{{ $shelf['link'] }}" class="text-xs font-semibold text-[#007185] hover:underline whitespace-nowrap shrink-0">
-                                        See more &rsaquo;
-                                    </a>
-                                </div>
-
-                                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-                                    @foreach($shelf['items'] as $prod)
-                                        @include('storefront.partials.amz-product-card', ['prod' => $prod])
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endif
-                    @endforeach
-
-                    @if($recentlyViewed->count() > 0)
-                        <div class="bg-white border border-gray-200 rounded-xl p-4 sm:p-5 space-y-4">
-                            <div class="flex items-baseline justify-between">
-                                <h2 class="font-display font-bold text-base sm:text-xl text-[#0F1111]">Recently Viewed Products</h2>
-                            </div>
-                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+            @if($recentlyViewed->count() > 0)
+                <section class="bg-[#F7F8F8] py-4 border-b border-gray-200">
+                    <div class="max-w-7xl mx-auto px-3 sm:px-4">
+                        <div class="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
+                            <h2 class="font-display font-bold text-sm sm:text-base text-[#0F1111]">Recently Viewed Products</h2>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                                 @foreach($recentlyViewed as $prod)
                                     @include('storefront.partials.amz-product-card', ['prod' => $prod])
                                 @endforeach
                             </div>
                         </div>
-                    @endif
-                </div>
-            </section>
+                    </div>
+                </section>
+            @endif
         @endif
 
         <!-- Full Filterable & Sortable Store Catalog -->
