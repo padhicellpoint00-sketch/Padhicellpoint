@@ -1,14 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#131921">
-    <title>Create Customer Account — {{ $company->name ?? 'Padhi Cell Point' }}</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/padhi-favicon.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@include('storefront.partials.seo-head', [
+    'seoTitle' => 'Create Customer Account — ' . ($company->name ?? 'Padhi Cell Point'),
+    'seoDescription' => 'Register on Padhi Cell Point to save your delivery address, orders & repair tracking history.',
+    'seoRobots' => 'noindex, nofollow',
+])
 <body class="bg-[#F7F8F8] text-[#0F1111] antialiased min-h-screen flex flex-col">
 
     @include('storefront.partials.amz-layout-header')
@@ -16,7 +10,7 @@
     <main class="flex-1 flex items-center justify-center px-4 py-8">
         <div class="w-full max-w-md bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-4">
             <div class="flex items-center gap-3 pb-3 border-b border-gray-100">
-                <img src="{{ asset('images/padhi-logo.png') }}" alt="{{ $company->name ?? 'Padhi Cell Point' }}" class="w-11 h-11 rounded-full object-contain shrink-0">
+                <img src="{{ asset('images/padhi-logo.webp') }}" alt="{{ $company->name ?? 'Padhi Cell Point' }} Logo" class="w-11 h-11 rounded-full object-contain shrink-0">
                 <div>
                     <h1 class="font-display font-bold text-lg text-[#0F1111]">Create Account</h1>
                     <p class="text-xs text-[#565959]">Save your orders, address &amp; repair bookings permanently</p>
@@ -31,6 +25,7 @@
 
             <form method="POST" action="{{ route('shop.register.post') }}" class="space-y-3">
                 @csrf
+                @include('storefront.partials.honeypot')
                 <div>
                     <label class="block text-xs font-bold text-[#0F1111] mb-1">Full Name *</label>
                     <input type="text" name="name" value="{{ old('name') }}" required placeholder="Enter your full name" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-[#007185]">

@@ -68,6 +68,12 @@
                     <input type="text" name="pincode" class="form-input text-xs" value="{{ old('pincode', $company->pincode ?? '') }}">
                 </div>
             </div>
+
+            <div class="pt-2 border-t border-slate-100">
+                <label class="form-label text-xs font-semibold text-slate-700">Google Analytics 4 (GA4) Measurement ID (Optional)</label>
+                <input type="text" name="ga4_measurement_id" class="form-input text-xs font-mono uppercase max-w-xs" placeholder="G-XXXXXXXXXX" value="{{ old('ga4_measurement_id', $company->ga4_measurement_id ?? '') }}">
+                <p class="text-[10px] text-slate-500 mt-1">First-party Day-1 traffic &amp; conversion tracking is already active automatically. Paste your GA4 ID here whenever ready.</p>
+            </div>
         </div>
 
         <div class="pt-3 border-t border-slate-100 flex justify-end">

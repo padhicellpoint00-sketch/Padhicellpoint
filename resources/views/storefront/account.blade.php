@@ -1,14 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#131921">
-    <title>My Account — {{ $company->name ?? 'Padhi Cell Point' }}</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/padhi-favicon.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@include('storefront.partials.seo-head', [
+    'seoTitle' => 'My Account — ' . ($company->name ?? 'Padhi Cell Point'),
+    'seoDescription' => 'Manage your delivery profile, online orders, repair tickets & trade-in history.',
+    'seoRobots' => 'noindex, nofollow',
+])
 <body class="bg-[#F7F8F8] text-[#0F1111] antialiased min-h-screen flex flex-col">
 
     @include('storefront.partials.amz-layout-header')

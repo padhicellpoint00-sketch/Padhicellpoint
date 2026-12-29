@@ -138,6 +138,7 @@ class DashboardController extends Controller
             return Branch::where('is_active', true)->orderBy('id')->get();
         });
         $currentBranch = $branchId ? $branches->firstWhere('id', (int) $branchId) : null;
+        $analyticsSummary = app(\App\Services\AnalyticsService::class)->summary($tenantId);
 
         return view('dashboard.index', compact(
             'todaySales',
@@ -163,7 +164,8 @@ class DashboardController extends Controller
             'paymentMethods',
             'recentSales',
             'branches',
-            'currentBranch'
+            'currentBranch',
+            'analyticsSummary'
         ));
     }
 }

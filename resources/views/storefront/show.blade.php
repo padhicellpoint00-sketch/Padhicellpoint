@@ -1,15 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#131921">
-    <title>{{ $product->name }} — {{ $company->name ?? 'Padhi Cell Point' }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-</head>
+@php
+    $seoProdImage = $catalog->primaryImageFor($product);
+    $seoProdDesc = ($product->brand->name ?? '') . ' ' . $product->name . ' at Rs ' . number_format((float) $product->selling_price, 0) . ' on ' . ($company->name ?? 'Padhi Cell Point') . ' — GST Invoice & Store Warranty.';
+@endphp
+@include('storefront.partials.seo-head', [
+    'seoTitle' => $product->name . ' — ' . ($company->name ?? 'Padhi Cell Point'),
+    'seoDescription' => trim($seoProdDesc),
+    'seoImage' => $seoProdImage,
+    'ogType' => 'product',
+    'seoJsonLd' => [
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $product->name,
+        'image' => $seoProdImage,
+        'description' => trim($seoProdDesc),
+        'brand' => ['@type' => 'Brand', 'name' => $product->brand->name ?? 'Smartphone'],
+        'offers' => [
+            '@type' => 'Offer',
+            'priceCurrency' => 'INR',
+            'price' => (float) $product->selling_price,
+            'availability' => $catalog->liveStock($product) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        ],
+    ],
+])
 <body class="bg-white text-[#0F1111] antialiased min-h-screen flex flex-col">
 
     @include('storefront.partials.amz-layout-header')
@@ -502,6 +514,7 @@
                 <!-- Write Review Form -->
                 <form method="POST" action="{{ route('shop.reviews.store', $product->id) }}" class="border border-gray-200 rounded-xl p-4 bg-[#F7F8F8] space-y-3">
                     @csrf
+                    @include('storefront.partials.honeypot')
                     <h3 class="text-sm font-bold text-[#0F1111]">Write a Customer Review</h3>
 
                     <div>

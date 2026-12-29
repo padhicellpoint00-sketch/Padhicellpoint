@@ -14,6 +14,7 @@ use App\Models\RepairJob;
 use App\Models\RepairStatusHistory;
 use App\Models\Tenant;
 use App\Models\UsedDevice;
+use App\Services\AnalyticsService;
 use App\Services\StorefrontCatalogService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -22,8 +23,10 @@ use Illuminate\Support\Facades\Auth;
 
 class StorefrontController extends Controller
 {
-    public function __construct(private readonly StorefrontCatalogService $catalog)
-    {
+    public function __construct(
+        private readonly StorefrontCatalogService $catalog,
+        private readonly AnalyticsService $analytics,
+    ) {
     }
 
     private function storeMeta(): ?array
@@ -346,6 +349,11 @@ class StorefrontController extends Controller
         ];
 
         session(['storefront_cart' => $cart]);
+        $this->analytics->track($tenant->id, 'add_to_cart', $request, [
+            'product_id' => $product->id,
+            'name' => $product->name,
+            'quantity' => $qty,
+        ]);
 
         if ($request->boolean('buy_now')) {
             return redirect()->route('shop.checkout');
@@ -360,7 +368,16 @@ class StorefrontController extends Controller
             ]);
         }
 
-        return back()->with('success', "{$product->name} added to your Cart.");
+        return back()
+            ->with('success', "{$product->name} added to your Cart.")
+            ->with('track_event', [
+                'name' => 'add_to_cart',
+                'params' => [
+                    'currency' => 'INR',
+                    'value' => (float) $product->selling_price * $qty,
+                    'items' => [['item_id' => (string) $product->id, 'item_name' => $product->name, 'quantity' => $qty]],
+                ],
+            ]);
     }
 
     public function addBundleToCart(Request $request)
@@ -586,7 +603,21 @@ class StorefrontController extends Controller
             'storefront_cart' => [],
         ]);
 
-        return redirect()->route('shop.orders')->with('success', "Order {$orderNumber} sent to Padhi Cell Point Admin for approval!");
+        $this->analytics->track($tenant->id, 'purchase', $request, [
+            'order_number' => $orderNumber,
+            'value' => (float) $cartSummary['subtotal'],
+        ]);
+
+        return redirect()->route('shop.orders')
+            ->with('success', "Order {$orderNumber} sent to Padhi Cell Point Admin for approval!")
+            ->with('track_event', [
+                'name' => 'purchase',
+                'params' => [
+                    'transaction_id' => $orderNumber,
+                    'currency' => 'INR',
+                    'value' => (float) $cartSummary['subtotal'],
+                ],
+            ]);
     }
 
     public function orders()
@@ -787,8 +818,17 @@ class StorefrontController extends Controller
             'status' => 'pending',
         ]);
 
+        $this->analytics->track($tenant->id, 'generate_lead_sell', $request, [
+            'exchange_id' => $exchange->id,
+            'device' => "{$exchange->old_brand} {$exchange->old_model}",
+        ]);
+
         return redirect()->route('shop.sell')
             ->with('success', "Sell request #EX-{$exchange->id} submitted! Our evaluation team will verify your {$exchange->old_brand} {$exchange->old_model}.")
+            ->with('track_event', [
+                'name' => 'generate_lead',
+                'params' => ['lead_type' => 'sell_phone', 'currency' => 'INR', 'value' => (float) $exchange->estimated_value],
+            ])
             ->with('sell_request_submitted', [
                 'id' => $exchange->id,
                 'customer_name' => $data['customer_name'],
@@ -891,8 +931,17 @@ class StorefrontController extends Controller
             'notes' => "Online booking submitted ({$modeLabel}) at {$branch->name}.",
         ]);
 
+        $this->analytics->track($tenant->id, 'generate_lead_repair', $request, [
+            'job_number' => $job->job_number,
+            'device' => "{$job->brand} {$job->model}",
+        ]);
+
         return redirect()->route('shop.repair.track', ['job_number' => $job->job_number])
-            ->with('success', "Repair booked! Your Ticket Number is {$job->job_number}.");
+            ->with('success', "Repair booked! Your Ticket Number is {$job->job_number}.")
+            ->with('track_event', [
+                'name' => 'generate_lead',
+                'params' => ['lead_type' => 'repair_booking', 'currency' => 'INR', 'value' => (float) $estimateByIssue],
+            ]);
     }
 
     public function trackRepair(Request $request)

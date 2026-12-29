@@ -1,14 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#131921">
-    <title>Customer Sign In — {{ $company->name ?? 'Padhi Cell Point' }}</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/padhi-favicon.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@include('storefront.partials.seo-head', [
+    'seoTitle' => 'Customer Sign In — ' . ($company->name ?? 'Padhi Cell Point'),
+    'seoDescription' => 'Sign in to Padhi Cell Point to view your saved orders, repair tickets & sell requests.',
+    'seoRobots' => 'noindex, nofollow',
+])
 <body class="bg-[#F7F8F8] text-[#0F1111] antialiased min-h-screen flex flex-col">
 
     @include('storefront.partials.amz-layout-header')
@@ -17,7 +11,7 @@
         <div class="w-full max-w-md space-y-4">
             <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div class="flex items-center gap-3 pb-3 border-b border-gray-100">
-                    <img src="{{ asset('images/padhi-logo.png') }}" alt="{{ $company->name ?? 'Padhi Cell Point' }}" class="w-11 h-11 rounded-full object-contain shrink-0">
+                    <img src="{{ asset('images/padhi-logo.webp') }}" alt="{{ $company->name ?? 'Padhi Cell Point' }} Logo" class="w-11 h-11 rounded-full object-contain shrink-0">
                     <div>
                         <h1 class="font-display font-bold text-lg text-[#0F1111]">Sign In to Your Account</h1>
                         <p class="text-xs text-[#565959]">View your saved orders, repair tickets &amp; sell requests</p>
@@ -32,6 +26,7 @@
 
                 <form method="POST" action="{{ route('shop.login.post') }}" class="space-y-3.5">
                     @csrf
+                    @include('storefront.partials.honeypot')
                     <div>
                         <label class="block text-xs font-bold text-[#0F1111] mb-1">Mobile Number or Email *</label>
                         <input

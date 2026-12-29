@@ -286,6 +286,49 @@
         </div>
     </div>
 
+    <!-- Day-1 Live Traffic & Conversion Tracking -->
+    <div class="bg-white rounded-lg border border-slate-200 shadow-sm p-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2.5 mb-3 border-b border-slate-100">
+            <div>
+                <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Day-1 Live Traffic &amp; Conversions</h2>
+                <p class="text-[11px] text-slate-500">Real storefront page views, cart actions, orders &amp; service leads</p>
+            </div>
+            <a href="{{ route('settings.company') }}" class="text-[11px] font-semibold text-indigo-600 hover:underline">
+                Configure GA4 ID &rarr;
+            </a>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+            <div class="p-2.5 rounded bg-slate-50 border border-slate-100">
+                <div class="text-[10px] font-semibold text-slate-500 uppercase">Today Views</div>
+                <div class="text-base font-bold text-slate-900 mt-0.5">{{ number_format($analyticsSummary['today_views'] ?? 0) }}</div>
+                <div class="text-[10px] text-slate-500">{{ number_format($analyticsSummary['unique_today'] ?? 0) }} visitors</div>
+            </div>
+            <div class="p-2.5 rounded bg-slate-50 border border-slate-100">
+                <div class="text-[10px] font-semibold text-slate-500 uppercase">7-Day Views</div>
+                <div class="text-base font-bold text-slate-900 mt-0.5">{{ number_format($analyticsSummary['week_views'] ?? 0) }}</div>
+                <div class="text-[10px] text-slate-500">{{ number_format($analyticsSummary['unique_week'] ?? 0) }} unique</div>
+            </div>
+            <div class="p-2.5 rounded bg-slate-50 border border-slate-100">
+                <div class="text-[10px] font-semibold text-slate-500 uppercase">Add To Cart (7d)</div>
+                <div class="text-base font-bold text-indigo-700 mt-0.5">{{ number_format($analyticsSummary['add_to_cart'] ?? 0) }}</div>
+            </div>
+            <div class="p-2.5 rounded bg-slate-50 border border-slate-100">
+                <div class="text-[10px] font-semibold text-slate-500 uppercase">Online Orders (7d)</div>
+                <div class="text-base font-bold text-emerald-700 mt-0.5">{{ number_format($analyticsSummary['purchases'] ?? 0) }}</div>
+            </div>
+            <div class="p-2.5 rounded bg-slate-50 border border-slate-100">
+                <div class="text-[10px] font-semibold text-slate-500 uppercase">Service Leads (7d)</div>
+                <div class="text-base font-bold text-amber-700 mt-0.5">{{ number_format(($analyticsSummary['repair_leads'] ?? 0) + ($analyticsSummary['sell_leads'] ?? 0)) }}</div>
+                <div class="text-[10px] text-slate-500">{{ $analyticsSummary['repair_leads'] ?? 0 }} repair &middot; {{ $analyticsSummary['sell_leads'] ?? 0 }} sell</div>
+            </div>
+            <div class="p-2.5 rounded bg-slate-50 border border-slate-100">
+                <div class="text-[10px] font-semibold text-slate-500 uppercase">Conversion Rate</div>
+                <div class="text-base font-bold text-slate-900 mt-0.5">{{ number_format($analyticsSummary['conversion_rate'] ?? 0, 1) }}%</div>
+                <div class="text-[10px] text-slate-500">{{ $analyticsSummary['signups'] ?? 0 }} signups</div>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 @push('scripts')

@@ -59,16 +59,16 @@ class StorefrontCatalogService
 
         if (str_contains($name, 'watch')) {
             return [
-                ['url' => asset('images/smartwatch-studio.jpg'), 'label' => 'Front Dial View'],
-                ['url' => asset('images/earbuds-3d.jpg'), 'label' => 'Ecosystem Pairing'],
-                ['url' => asset('images/charger-studio.jpg'), 'label' => 'Fast Charging Kit'],
+                ['url' => asset('images/smartwatch-studio.webp'), 'label' => 'Front Dial View'],
+                ['url' => asset('images/earbuds-3d.webp'), 'label' => 'Ecosystem Pairing'],
+                ['url' => asset('images/charger-studio.webp'), 'label' => 'Fast Charging Kit'],
             ];
         }
 
         if (str_contains($name, 'buds') || str_contains($name, 'airpods') || str_contains($name, 'audio')) {
             return [
-                ['url' => asset('images/earbuds-3d.jpg'), 'label' => 'Earbuds & Case'],
-                ['url' => asset('images/charger-studio.jpg'), 'label' => 'USB-C Charging'],
+                ['url' => asset('images/earbuds-3d.webp'), 'label' => 'Earbuds & Case'],
+                ['url' => asset('images/charger-studio.webp'), 'label' => 'USB-C Charging'],
             ];
         }
 
@@ -81,30 +81,30 @@ class StorefrontCatalogService
             str_contains($name, 'port')
         ) {
             return [
-                ['url' => asset('images/charger-studio.jpg'), 'label' => 'Accessory View'],
+                ['url' => asset('images/charger-studio.webp'), 'label' => 'Accessory View'],
             ];
         }
 
         if (str_contains($brand, 'apple') || str_contains($name, 'iphone')) {
             return [
-                ['url' => asset('images/featured-desert-dual.jpg'), 'label' => 'Front & Camera Array'],
-                ['url' => asset('images/hero-dual-phones.jpg'), 'label' => 'Display & Rear Profile'],
-                ['url' => asset('images/featured-iphone-3d.jpg'), 'label' => 'Titanium Edge View'],
-                ['url' => asset('images/hero-flagship-3d.jpg'), 'label' => 'Studio Angle'],
+                ['url' => asset('images/featured-desert-dual.webp'), 'label' => 'Front & Camera Array'],
+                ['url' => asset('images/hero-dual-phones.webp'), 'label' => 'Display & Rear Profile'],
+                ['url' => asset('images/featured-iphone-3d.webp'), 'label' => 'Titanium Edge View'],
+                ['url' => asset('images/hero-flagship-3d.webp'), 'label' => 'Studio Angle'],
             ];
         }
 
         if ($product->type === 'serialized' || ($product->category->slug ?? '') === 'smartphones') {
             return [
-                ['url' => asset('images/oneplus-studio.jpg'), 'label' => 'Front & Camera Array'],
-                ['url' => asset('images/hero-dual-phones.jpg'), 'label' => 'Display & Rear Profile'],
-                ['url' => asset('images/hero-flagship-3d.jpg'), 'label' => 'Studio Angle'],
-                ['url' => asset('images/featured-iphone-3d.jpg'), 'label' => 'Edge-to-Edge Display'],
+                ['url' => asset('images/oneplus-studio.webp'), 'label' => 'Front & Camera Array'],
+                ['url' => asset('images/hero-dual-phones.webp'), 'label' => 'Display & Rear Profile'],
+                ['url' => asset('images/hero-flagship-3d.webp'), 'label' => 'Studio Angle'],
+                ['url' => asset('images/featured-iphone-3d.webp'), 'label' => 'Edge-to-Edge Display'],
             ];
         }
 
         return [
-            ['url' => asset('images/hero-flagship-3d.jpg'), 'label' => 'Product View'],
+            ['url' => asset('images/hero-flagship-3d.webp'), 'label' => 'Product View'],
         ];
     }
 
@@ -245,14 +245,14 @@ class StorefrontCatalogService
         $model = strtolower($device->model);
 
         if (str_contains($brand, 'apple') || str_contains($model, 'iphone')) {
-            return asset('images/featured-desert-dual.jpg');
+            return asset('images/featured-desert-dual.webp');
         }
 
         if (str_contains($brand, 'oneplus')) {
-            return asset('images/oneplus-studio.jpg');
+            return asset('images/oneplus-studio.webp');
         }
 
-        return asset('images/hero-dual-phones.jpg');
+        return asset('images/hero-dual-phones.webp');
     }
 
     public function gradeLabel(string $grading): string

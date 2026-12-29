@@ -1,15 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#131921">
-    <title>Shopping Cart — {{ $company->name ?? 'Padhi Cell Point' }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-</head>
+@include('storefront.partials.seo-head', [
+    'seoTitle' => 'Shopping Cart — ' . ($company->name ?? 'Padhi Cell Point'),
+    'seoDescription' => 'Review items in your Padhi Cell Point shopping cart and proceed to fast checkout.',
+    'seoRobots' => 'noindex, nofollow',
+])
 <body class="bg-[#F7F8F8] text-[#0F1111] antialiased min-h-screen flex flex-col">
 
     @include('storefront.partials.amz-layout-header')

@@ -16,6 +16,7 @@ use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\RepairJobController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\SuperAdminController;
@@ -24,6 +25,11 @@ use App\Http\Controllers\WarrantyController;
 use Illuminate\Support\Facades\Route;
 
 // Public Root & Storefront
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/privacy-policy', [SeoController::class, 'privacy'])->name('privacy.policy');
+Route::get('/terms', [SeoController::class, 'terms'])->name('terms.show');
+
 Route::get('/', function () {
     if (auth()->check()) {
         return redirect()->route('dashboard');
@@ -41,19 +47,19 @@ Route::post('/shop/cart/remove', [StorefrontController::class, 'removeFromCart']
 Route::get('/shop/wishlist', [StorefrontController::class, 'wishlist'])->name('shop.wishlist');
 Route::post('/shop/wishlist/toggle', [StorefrontController::class, 'toggleWishlist'])->name('shop.wishlist.toggle');
 Route::get('/shop/checkout', [StorefrontController::class, 'checkout'])->name('shop.checkout');
-Route::post('/shop/checkout', [StorefrontController::class, 'placeOrder'])->name('shop.checkout.store');
+Route::post('/shop/checkout', [StorefrontController::class, 'placeOrder'])->middleware(['antispam', 'throttle:20,1'])->name('shop.checkout.store');
 Route::get('/shop/orders', [StorefrontController::class, 'orders'])->name('shop.orders');
 Route::get('/shop/used-phones', [StorefrontController::class, 'usedPhones'])->name('shop.used');
 Route::get('/shop/sell', [StorefrontController::class, 'showSellForm'])->name('shop.sell');
-Route::post('/shop/sell', [StorefrontController::class, 'submitSellRequest'])->name('shop.sell.store');
+Route::post('/shop/sell', [StorefrontController::class, 'submitSellRequest'])->middleware(['antispam', 'throttle:20,1'])->name('shop.sell.store');
 Route::get('/shop/repair', [StorefrontController::class, 'showRepairForm'])->name('shop.repair');
-Route::post('/shop/repair', [StorefrontController::class, 'submitRepairRequest'])->name('shop.repair.store');
+Route::post('/shop/repair', [StorefrontController::class, 'submitRepairRequest'])->middleware(['antispam', 'throttle:20,1'])->name('shop.repair.store');
 Route::get('/shop/repair/track', [StorefrontController::class, 'trackRepair'])->name('shop.repair.track');
-Route::post('/shop/{id}/reviews', [StorefrontController::class, 'storeReview'])->whereNumber('id')->name('shop.reviews.store');
+Route::post('/shop/{id}/reviews', [StorefrontController::class, 'storeReview'])->whereNumber('id')->middleware(['antispam', 'throttle:15,1'])->name('shop.reviews.store');
 Route::get('/shop/login', [CustomerAuthController::class, 'showLogin'])->name('shop.login');
-Route::post('/shop/login', [CustomerAuthController::class, 'login'])->name('shop.login.post');
+Route::post('/shop/login', [CustomerAuthController::class, 'login'])->middleware(['antispam', 'throttle:15,1'])->name('shop.login.post');
 Route::get('/shop/register', [CustomerAuthController::class, 'showRegister'])->name('shop.register');
-Route::post('/shop/register', [CustomerAuthController::class, 'register'])->name('shop.register.post');
+Route::post('/shop/register', [CustomerAuthController::class, 'register'])->middleware(['antispam', 'throttle:15,1'])->name('shop.register.post');
 Route::post('/shop/logout', [CustomerAuthController::class, 'logout'])->name('shop.logout');
 Route::get('/shop/account', [CustomerAuthController::class, 'account'])->name('shop.account');
 Route::post('/shop/account', [CustomerAuthController::class, 'updateProfile'])->name('shop.account.update');
@@ -63,7 +69,7 @@ Route::get('/store/{id}', [StorefrontController::class, 'show'])->whereNumber('i
 
 // Authentication
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/login', [AuthController::class, 'login'])->middleware(['antispam', 'throttle:15,1'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Authenticated ERP App

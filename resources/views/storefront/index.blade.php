@@ -1,19 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#131921">
-    <title>{{ $company->name ?? 'Padhi Cell Point' }} — Online Store</title>
-    <meta name="description" content="Shop genuine smartphones, Apple iPhones, Samsung Galaxy, OnePlus, smartwatches, audio & accessories at {{ $company->name ?? 'Padhi Cell Point' }}.">
-    <link rel="icon" type="image/png" href="{{ asset('images/padhi-favicon.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-</head>
+@php
+    $storeName = $company->name ?? 'Padhi Cell Point';
+@endphp
+@include('storefront.partials.seo-head', [
+    'seoTitle' => $storeName . ' — Buy Mobiles, Sell Old Phones & 30-Min Repair Center',
+    'seoDescription' => "Shop genuine smartphones, Apple iPhones, Samsung Galaxy, OnePlus 5G, certified used mobiles, instant buyback quotes & express repair at {$storeName}.",
+    'seoImage' => asset('images/featured-desert-dual.webp'),
+    'seoJsonLd' => [
+        '@context' => 'https://schema.org',
+        '@type' => 'MobilePhoneStore',
+        'name' => $storeName,
+        'url' => route('shop.index'),
+        'telephone' => $company->phone ?? '+91 98273 75875',
+        'image' => asset('images/padhi-logo.webp'),
+    ],
+])
 <body class="bg-white text-[#0F1111] antialiased min-h-screen flex flex-col">
 
     @include('storefront.partials.amz-layout-header')
@@ -44,7 +44,7 @@
                         'brand' => 'Apple Store',
                         'price' => 'Genuine GST Bill',
                         'badge' => 'Featured',
-                        'image' => asset('images/featured-desert-dual.jpg'),
+                        'image' => asset('images/featured-desert-dual.webp'),
                         'url' => route('shop.index', ['brand' => 'apple']),
                     ],
                     [
@@ -52,7 +52,7 @@
                         'brand' => 'Samsung Galaxy',
                         'price' => 'No-Cost EMI',
                         'badge' => 'Top Rated',
-                        'image' => asset('images/featured-iphone-3d.jpg'),
+                        'image' => asset('images/featured-iphone-3d.webp'),
                         'url' => route('shop.index', ['brand' => 'samsung']),
                     ],
                     [
@@ -60,7 +60,7 @@
                         'brand' => 'All Android 5G',
                         'price' => 'Store Warranty',
                         'badge' => '28 Brands',
-                        'image' => asset('images/oneplus-studio.jpg'),
+                        'image' => asset('images/oneplus-studio.webp'),
                         'url' => route('shop.index', ['category' => 'smartphones']),
                     ],
                 ];
@@ -191,6 +191,8 @@
                                                     <img
                                                         :src="slide.image"
                                                         :alt="slide.title"
+                                                        :fetchpriority="idx === 0 ? 'high' : 'auto'"
+                                                        decoding="async"
                                                         class="max-h-full w-auto object-contain"
                                                     >
                                                 </div>
@@ -291,37 +293,37 @@
 
                     <div class="flex items-stretch gap-2.5 overflow-x-auto scrollbar-none pb-1 lg:grid lg:grid-cols-7 lg:gap-3 lg:overflow-visible">
                         <a href="{{ route('shop.index', ['category' => 'smartphones']) }}" class="amz-card w-24 shrink-0 lg:w-auto p-2.5 text-center hover:border-[#007185] space-y-1.5">
-                            <img src="{{ asset('images/featured-desert-dual.jpg') }}" alt="Smartphones" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy">
+                            <img src="{{ asset('images/featured-desert-dual.webp') }}" alt="Smartphones" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy" decoding="async">
                             <span class="text-[11px] font-semibold text-[#0F1111] block truncate">Smartphones</span>
                         </a>
 
                         <a href="{{ route('shop.index', ['brand' => 'apple']) }}" class="amz-card w-24 shrink-0 lg:w-auto p-2.5 text-center hover:border-[#007185] space-y-1.5">
-                            <img src="{{ asset('images/hero-dual-phones.jpg') }}" alt="Apple Products" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy">
+                            <img src="{{ asset('images/hero-dual-phones.webp') }}" alt="Apple Products" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy" decoding="async">
                             <span class="text-[11px] font-semibold text-[#0F1111] block truncate">Apple Store</span>
                         </a>
 
                         <a href="{{ route('shop.index', ['brand' => 'samsung']) }}" class="amz-card w-24 shrink-0 lg:w-auto p-2.5 text-center hover:border-[#007185] space-y-1.5">
-                            <img src="{{ asset('images/featured-iphone-3d.jpg') }}" alt="Samsung Smartphones" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy">
+                            <img src="{{ asset('images/featured-iphone-3d.webp') }}" alt="Samsung Smartphones" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy" decoding="async">
                             <span class="text-[11px] font-semibold text-[#0F1111] block truncate">Samsung</span>
                         </a>
 
                         <a href="{{ route('shop.index', ['brand' => 'oneplus']) }}" class="amz-card w-24 shrink-0 lg:w-auto p-2.5 text-center hover:border-[#007185] space-y-1.5">
-                            <img src="{{ asset('images/oneplus-studio.jpg') }}" alt="OnePlus Smartphones" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy">
+                            <img src="{{ asset('images/oneplus-studio.webp') }}" alt="OnePlus Smartphones" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy" decoding="async">
                             <span class="text-[11px] font-semibold text-[#0F1111] block truncate">OnePlus 5G</span>
                         </a>
 
                         <a href="{{ route('shop.index', ['category' => 'wearables']) }}" class="amz-card w-24 shrink-0 lg:w-auto p-2.5 text-center hover:border-[#007185] space-y-1.5">
-                            <img src="{{ asset('images/smartwatch-studio.jpg') }}" alt="Smart Watches" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy">
+                            <img src="{{ asset('images/smartwatch-studio.webp') }}" alt="Smart Watches" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy" decoding="async">
                             <span class="text-[11px] font-semibold text-[#0F1111] block truncate">Smart Watches</span>
                         </a>
 
                         <a href="{{ route('shop.index', ['category' => 'accessories']) }}" class="amz-card w-24 shrink-0 lg:w-auto p-2.5 text-center hover:border-[#007185] space-y-1.5">
-                            <img src="{{ asset('images/earbuds-3d.jpg') }}" alt="Audio & Accessories" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy">
+                            <img src="{{ asset('images/earbuds-3d.webp') }}" alt="Audio & Accessories" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy" decoding="async">
                             <span class="text-[11px] font-semibold text-[#0F1111] block truncate">Audio &amp; Gear</span>
                         </a>
 
                         <a href="{{ route('shop.index', ['category' => 'repairs']) }}" class="amz-card w-24 shrink-0 lg:w-auto p-2.5 text-center hover:border-[#007185] space-y-1.5">
-                            <img src="{{ asset('images/charger-studio.jpg') }}" alt="Chargers & Repairs" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy">
+                            <img src="{{ asset('images/charger-studio.webp') }}" alt="Chargers & Repairs" class="h-11 sm:h-12 mx-auto object-contain" loading="lazy" decoding="async">
                             <span class="text-[11px] font-semibold text-[#0F1111] block truncate">Spares &amp; Repairs</span>
                         </a>
                     </div>
@@ -506,7 +508,7 @@
                                 : 'border-gray-200 bg-[#F7F8F8] hover:bg-white hover:border-gray-300'"
                             class="border rounded-xl p-2.5 sm:p-3 text-left flex items-center gap-2.5 transition cursor-pointer"
                         >
-                            <img src="{{ asset('images/repair-display.jpg') }}" alt="Display &amp; Glass Repair" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white border border-gray-200 object-contain p-1 shrink-0" loading="lazy">
+                            <img src="{{ asset('images/repair-display.webp') }}" alt="Display &amp; Glass Repair" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white border border-gray-200 object-contain p-1 shrink-0" loading="lazy" decoding="async">
                             <div class="min-w-0">
                                 <div class="text-xs sm:text-sm font-bold text-[#0F1111] truncate">Screen &amp; Glass</div>
                                 <div class="text-[11px] font-bold text-[#007185]">From ₹1,499</div>
@@ -524,7 +526,7 @@
                                 : 'border-gray-200 bg-[#F7F8F8] hover:bg-white hover:border-gray-300'"
                             class="border rounded-xl p-2.5 sm:p-3 text-left flex items-center gap-2.5 transition cursor-pointer"
                         >
-                            <img src="{{ asset('images/repair-battery.jpg') }}" alt="Battery Replacement" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white border border-gray-200 object-contain p-1 shrink-0" loading="lazy">
+                            <img src="{{ asset('images/repair-battery.webp') }}" alt="Battery Replacement" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white border border-gray-200 object-contain p-1 shrink-0" loading="lazy" decoding="async">
                             <div class="min-w-0">
                                 <div class="text-xs sm:text-sm font-bold text-[#0F1111] truncate">Battery Issue</div>
                                 <div class="text-[11px] font-bold text-[#007600]">From ₹999</div>
@@ -542,7 +544,7 @@
                                 : 'border-gray-200 bg-[#F7F8F8] hover:bg-white hover:border-gray-300'"
                             class="border rounded-xl p-2.5 sm:p-3 text-left flex items-center gap-2.5 transition cursor-pointer"
                         >
-                            <img src="{{ asset('images/repair-charging.jpg') }}" alt="Charging Port &amp; Mic" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white border border-gray-200 object-contain p-1 shrink-0" loading="lazy">
+                            <img src="{{ asset('images/repair-charging.webp') }}" alt="Charging Port &amp; Mic" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white border border-gray-200 object-contain p-1 shrink-0" loading="lazy" decoding="async">
                             <div class="min-w-0">
                                 <div class="text-xs sm:text-sm font-bold text-[#0F1111] truncate">Charging &amp; Mic</div>
                                 <div class="text-[11px] font-bold text-[#B12704]">From ₹699</div>
@@ -560,7 +562,7 @@
                                 : 'border-gray-200 bg-[#F7F8F8] hover:bg-white hover:border-gray-300'"
                             class="border rounded-xl p-2.5 sm:p-3 text-left flex items-center gap-2.5 transition cursor-pointer"
                         >
-                            <img src="{{ asset('images/repair-ic.jpg') }}" alt="Water &amp; IC Repair" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white border border-gray-200 object-contain p-1 shrink-0" loading="lazy">
+                            <img src="{{ asset('images/repair-ic.webp') }}" alt="Water &amp; IC Repair" class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white border border-gray-200 object-contain p-1 shrink-0" loading="lazy" decoding="async">
                             <div class="min-w-0">
                                 <div class="text-xs sm:text-sm font-bold text-[#0F1111] truncate">Water &amp; IC</div>
                                 <div class="text-[11px] font-bold text-[#007185]">Free Checkup</div>
@@ -574,7 +576,7 @@
                         <!-- Panel 1: Display & Glass -->
                         <div x-show="activeRepair === 'display'" class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center" role="tabpanel">
                             <div class="md:col-span-5 bg-white border border-gray-200 rounded-xl p-3 flex items-center justify-center h-44 sm:h-52">
-                                <img src="{{ asset('images/repair-display.jpg') }}" alt="Display &amp; Glass Repair" class="max-h-full w-auto object-contain">
+                                <img src="{{ asset('images/repair-display.webp') }}" alt="Display &amp; Glass Repair" class="max-h-full w-auto object-contain" loading="lazy" decoding="async">
                             </div>
                             <div class="md:col-span-7 space-y-3">
                                 <div class="flex flex-wrap items-center gap-2">
@@ -607,7 +609,7 @@
                         <!-- Panel 2: Battery Replacement -->
                         <div x-show="activeRepair === 'battery'" x-cloak class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center" role="tabpanel">
                             <div class="md:col-span-5 bg-white border border-gray-200 rounded-xl p-3 flex items-center justify-center h-44 sm:h-52">
-                                <img src="{{ asset('images/repair-battery.jpg') }}" alt="Battery Replacement" class="max-h-full w-auto object-contain">
+                                <img src="{{ asset('images/repair-battery.webp') }}" alt="Battery Replacement" class="max-h-full w-auto object-contain" loading="lazy" decoding="async">
                             </div>
                             <div class="md:col-span-7 space-y-3">
                                 <div class="flex flex-wrap items-center gap-2">
@@ -640,7 +642,7 @@
                         <!-- Panel 3: Charging Port & Mic -->
                         <div x-show="activeRepair === 'charging'" x-cloak class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center" role="tabpanel">
                             <div class="md:col-span-5 bg-white border border-gray-200 rounded-xl p-3 flex items-center justify-center h-44 sm:h-52">
-                                <img src="{{ asset('images/repair-charging.jpg') }}" alt="Charging Port &amp; Mic Repair" class="max-h-full w-auto object-contain">
+                                <img src="{{ asset('images/repair-charging.webp') }}" alt="Charging Port &amp; Mic Repair" class="max-h-full w-auto object-contain" loading="lazy" decoding="async">
                             </div>
                             <div class="md:col-span-7 space-y-3">
                                 <div class="flex flex-wrap items-center gap-2">
@@ -673,7 +675,7 @@
                         <!-- Panel 4: Water Damage & IC -->
                         <div x-show="activeRepair === 'ic'" x-cloak class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center" role="tabpanel">
                             <div class="md:col-span-5 bg-white border border-gray-200 rounded-xl p-3 flex items-center justify-center h-44 sm:h-52">
-                                <img src="{{ asset('images/repair-ic.jpg') }}" alt="Water Damage &amp; IC Repair" class="max-h-full w-auto object-contain">
+                                <img src="{{ asset('images/repair-ic.webp') }}" alt="Water Damage &amp; IC Repair" class="max-h-full w-auto object-contain" loading="lazy" decoding="async">
                             </div>
                             <div class="md:col-span-7 space-y-3">
                                 <div class="flex flex-wrap items-center gap-2">

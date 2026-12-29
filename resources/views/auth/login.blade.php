@@ -4,10 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Super Admin Login — Padhi Cell Point</title>
+    <meta name="description" content="Secure Super Admin ERP Portal login for Padhi Cell Point.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="icon" type="image/png" href="{{ asset('images/padhi-favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <style>body { font-family: 'Inter', system-ui, sans-serif; }</style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-4">
@@ -15,7 +18,7 @@
     <div class="w-full max-w-md">
         <div class="text-center mb-6">
             <img
-                src="{{ asset('images/padhi-logo.png') }}"
+                src="{{ asset('images/padhi-logo.webp') }}"
                 alt="Padhi Cell Point Logo"
                 class="w-20 h-20 mx-auto rounded-full object-contain drop-shadow-[0_6px_18px_rgba(255,216,20,0.3)] mb-3"
             >
@@ -32,6 +35,7 @@
 
             <form action="{{ route('login.post') }}" method="POST" class="space-y-4">
                 @csrf
+                @include('storefront.partials.honeypot')
                 <div>
                     <label for="email" class="block font-medium text-slate-300 mb-1">Super Admin Email</label>
                     <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="Enter Super Admin email" required autofocus class="w-full px-3 py-2 rounded bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 text-xs">

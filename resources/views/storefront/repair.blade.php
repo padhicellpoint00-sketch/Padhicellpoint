@@ -1,15 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#131921">
-    <title>Book Mobile Repair Online — {{ $company->name ?? 'Padhi Cell Point' }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-</head>
+@include('storefront.partials.seo-head', [
+    'seoTitle' => 'Book Mobile Repair Online (30-Min Express) — ' . ($company->name ?? 'Padhi Cell Point'),
+    'seoDescription' => 'Fast certified smartphone display replacement, battery change, charging port & motherboard repair at ' . ($company->name ?? 'Padhi Cell Point') . '.',
+    'seoImage' => asset('images/repair-display.webp'),
+])
 <body class="bg-[#F7F8F8] text-[#0F1111] antialiased min-h-screen flex flex-col">
 
     @include('storefront.partials.amz-layout-header')
@@ -23,6 +16,7 @@
             <!-- Left: Repair Booking Form -->
             <form method="POST" action="{{ route('shop.repair.store') }}" class="lg:col-span-8 bg-white border border-gray-200 rounded-xl p-5 sm:p-6 space-y-5">
                 @csrf
+                @include('storefront.partials.honeypot')
 
                 <div class="border-b border-gray-200 pb-3 flex flex-wrap items-center justify-between gap-2">
                     <div>

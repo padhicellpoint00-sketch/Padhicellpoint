@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Padhi Cell Point ERP')</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="icon" type="image/png" href="{{ asset('images/padhi-favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -29,7 +31,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                 </button>
                 <a href="{{ route('dashboard') }}" class="flex items-center space-x-2">
-                    <img src="{{ asset('images/padhi-logo.png') }}" alt="Padhi Cell Point Logo" class="w-8 h-8 rounded-full object-contain shrink-0">
+                    <img src="{{ asset('images/padhi-logo.webp') }}" alt="Padhi Cell Point Logo" class="w-8 h-8 rounded-full object-contain shrink-0">
                     <span class="font-bold tracking-tight text-white text-sm sm:text-base">Padhi Cell Point <span class="text-indigo-400 text-xs px-1.5 py-0.5 rounded bg-indigo-950 font-normal border border-indigo-800">Mobile ERP</span></span>
                 </a>
             </div>

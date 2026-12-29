@@ -36,6 +36,7 @@ class SettingController extends Controller
             'state_code' => 'nullable|string|max:2',
             'pincode' => 'nullable|string|max:10',
             'invoice_prefix' => 'required|string|max:10',
+            'ga4_measurement_id' => 'nullable|string|max:40',
         ]);
 
         $company->update($validated);

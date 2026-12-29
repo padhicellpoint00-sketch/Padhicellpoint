@@ -20,7 +20,7 @@
 
                 <a href="{{ route('shop.index') }}" class="flex items-center gap-2 min-w-0 group py-0.5">
                     <img
-                        src="{{ asset('images/padhi-logo.png') }}"
+                        src="{{ asset('images/padhi-logo.webp') }}"
                         alt="{{ $company->name ?? 'Padhi Cell Point' }} Logo"
                         class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(255,216,20,0.35)]"
                     >
@@ -227,7 +227,7 @@
         <aside class="relative w-80 max-w-[85vw] bg-white text-[#0F1111] h-full overflow-y-auto shadow-2xl z-10 flex flex-col">
             <div class="bg-[#232F3E] text-white px-4 py-3.5 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <img src="{{ asset('images/padhi-logo.png') }}" alt="{{ $company->name ?? 'Padhi Cell Point' }} Logo" class="w-9 h-9 rounded-full object-contain shrink-0">
+                    <img src="{{ asset('images/padhi-logo.webp') }}" alt="{{ $company->name ?? 'Padhi Cell Point' }} Logo" class="w-9 h-9 rounded-full object-contain shrink-0">
                     <div class="font-bold text-sm">Browse {{ $company->name ?? 'Padhi Cell Point' }}</div>
                 </div>
                 <button type="button" @click="drawerOpen = false" class="p-1 text-white hover:bg-white/10 rounded">

@@ -7,6 +7,7 @@ use App\Models\ExchangeTransaction;
 use App\Models\OnlineOrder;
 use App\Models\RepairJob;
 use App\Models\Sale;
+use App\Services\AnalyticsService;
 use App\Services\StorefrontCatalogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,8 +15,10 @@ use Illuminate\Support\Facades\Hash;
 
 class CustomerAuthController extends Controller
 {
-    public function __construct(private readonly StorefrontCatalogService $catalog)
-    {
+    public function __construct(
+        private readonly StorefrontCatalogService $catalog,
+        private readonly AnalyticsService $analytics,
+    ) {
     }
 
     public function showLogin()
@@ -167,9 +170,11 @@ class CustomerAuthController extends Controller
 
         Auth::guard('customer')->login($customer, true);
         $request->session()->regenerate();
+        $this->analytics->track($tenantId, 'sign_up', $request, ['customer_id' => $customer->id]);
 
         return redirect()->route('shop.account')
-            ->with('success', "Account created! Welcome to Padhi Cell Point, {$customer->name}.");
+            ->with('success', "Account created! Welcome to Padhi Cell Point, {$customer->name}.")
+            ->with('track_event', ['name' => 'sign_up', 'params' => ['method' => 'mobile']]);
     }
 
     public function account()
