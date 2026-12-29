@@ -122,4 +122,7 @@ php artisan view:cache
 
 chown -R www-data:www-data storage bootstrap/cache database
 
+# Warm storefront file cache right after Apache binds so the first visitor sees instant load
+(sleep 2 && curl -s "http://127.0.0.1:${PORT_VALUE}/shop" >/dev/null 2>&1 || true) &
+
 exec apache2-foreground

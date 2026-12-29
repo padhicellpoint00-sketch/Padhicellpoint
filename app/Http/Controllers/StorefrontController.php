@@ -15,6 +15,8 @@ use App\Models\Tenant;
 use App\Models\UsedDevice;
 use App\Services\StorefrontCatalogService;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 class StorefrontController extends Controller
 {
@@ -22,85 +24,86 @@ class StorefrontController extends Controller
     {
     }
 
+    private function storeMeta(): ?array
+    {
+        return $this->catalog->cachedMeta();
+    }
+
     private function resolveTenant(): ?Tenant
     {
-        return Tenant::with('company')->first();
+        return $this->storeMeta()['tenant'] ?? null;
+    }
+
+    private function cachedActiveProducts(int $tenantId): Collection
+    {
+        return $this->catalog->cachedActiveProducts($tenantId);
+    }
+
+    private function cachedUsedDevices(int $tenantId): Collection
+    {
+        return $this->catalog->cachedUsedDevices($tenantId);
     }
 
     public function index(Request $request)
     {
-        $tenant = $this->resolveTenant();
-        if (!$tenant) {
+        $meta = $this->storeMeta();
+        if (!$meta) {
             return redirect()->route('login');
         }
 
-        $query = Product::withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
-            ->where('is_active', true)
-            ->with(['brand', 'category', 'variants.stockBalances', 'stockBalances', 'reviews']);
+        $tenant = $meta['tenant'];
+        $company = $meta['company'];
+        $categories = $meta['categories'];
+        $brands = $meta['brands'];
+        $branches = $meta['branches'];
 
+        $allActive = $this->cachedActiveProducts($tenant->id);
+
+        $filtered = $allActive;
         if ($request->filled('category')) {
-            $query->whereHas('category', fn($q) => $q->where('slug', $request->category));
+            $catSlug = (string) $request->input('category');
+            $filtered = $filtered->filter(fn($p) => ($p->category->slug ?? '') === $catSlug);
         }
 
         if ($request->filled('brand')) {
-            $query->whereHas('brand', fn($q) => $q->where('slug', $request->brand));
+            $brandSlug = (string) $request->input('brand');
+            $filtered = $filtered->filter(fn($p) => ($p->brand->slug ?? '') === $brandSlug);
         }
 
         if ($request->boolean('deals')) {
-            $query->whereColumn('mrp', '>', 'selling_price');
-        }
-
-        if ($request->boolean('bestsellers')) {
-            $query->orderByDesc('is_featured');
+            $filtered = $filtered->filter(fn($p) => (float) $p->mrp > (float) $p->selling_price);
         }
 
         if ($request->filled('search')) {
-            $s = trim($request->search);
-            $query->where(function ($q) use ($s) {
-                $q->where('name', 'like', "%{$s}%")
-                    ->orWhere('sku', 'like', "%{$s}%")
-                    ->orWhereHas('brand', fn($bq) => $bq->where('name', 'like', "%{$s}%"))
-                    ->orWhereHas('category', fn($cq) => $cq->where('name', 'like', "%{$s}%"));
+            $s = mb_strtolower(trim((string) $request->input('search')));
+            $filtered = $filtered->filter(function ($p) use ($s) {
+                return str_contains(mb_strtolower((string) $p->name), $s)
+                    || str_contains(mb_strtolower((string) $p->sku), $s)
+                    || str_contains(mb_strtolower((string) ($p->brand->name ?? '')), $s)
+                    || str_contains(mb_strtolower((string) ($p->category->name ?? '')), $s);
             });
         }
 
-        $sort = $request->input('sort', 'featured');
-        match ($sort) {
-            'price_asc' => $query->orderBy('selling_price', 'asc'),
-            'price_desc' => $query->orderBy('selling_price', 'desc'),
-            'newest' => $query->latest('id'),
-            'discount' => $query->orderByRaw('(mrp - selling_price) DESC'),
-            default => $query->orderByDesc('is_featured')->latest('id'),
+        $sort = (string) $request->input('sort', 'featured');
+        $sorted = match ($sort) {
+            'price_asc' => $filtered->sortBy(fn($p) => (float) $p->selling_price)->values(),
+            'price_desc' => $filtered->sortByDesc(fn($p) => (float) $p->selling_price)->values(),
+            'newest' => $filtered->sortByDesc('id')->values(),
+            'discount' => $filtered->sortByDesc(fn($p) => (float) $p->mrp - (float) $p->selling_price)->values(),
+            default => $request->boolean('bestsellers')
+                ? $filtered->sortByDesc(fn($p) => [(int) $p->is_featured, (int) $p->id])->values()
+                : $filtered->values(),
         };
 
-        $products = $query->paginate(16)->withQueryString();
-
-        $categories = Category::withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
-            ->where('is_active', true)
-            ->withCount(['products' => fn($q) => $q->withoutGlobalScope('tenant')->where('is_active', true)])
-            ->get();
-
-        $brands = Brand::withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
-            ->where('is_active', true)
-            ->get();
-
-        $branches = Branch::withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
-            ->where('is_active', true)
-            ->get();
-
-        $company = $tenant->company;
-
-        $allActive = Product::withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
-            ->where('is_active', true)
-            ->with(['brand', 'category', 'variants', 'stockBalances', 'reviews'])
-            ->orderByDesc('is_featured')
-            ->latest('id')
-            ->get();
+        $perPage = 16;
+        $currentPage = max(1, (int) $request->input('page', 1));
+        $products = new LengthAwarePaginator(
+            $sorted->forPage($currentPage, $perPage)->values(),
+            $sorted->count(),
+            $perPage,
+            $currentPage,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
 
         $featuredHero = $allActive->where('is_featured', true)->take(2)->values();
         if ($featuredHero->isEmpty()) {
@@ -139,13 +142,7 @@ class StorefrontController extends Controller
             ? $allActive->whereIn('id', $recentIds)->sortBy(fn($p) => array_search($p->id, $recentIds))->values()
             : collect();
 
-        $usedDevices = UsedDevice::withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
-            ->whereIn('status', ['in_stock', 'refurbished'])
-            ->with('branch')
-            ->latest('id')
-            ->take(5)
-            ->get();
+        $usedDevices = $this->cachedUsedDevices($tenant->id)->take(5);
 
         $cartSummary = $this->catalog->hydrateCart(session('storefront_cart', []), $tenant->id);
         $wishlistIds = session('storefront_wishlist', []);
@@ -175,22 +172,22 @@ class StorefrontController extends Controller
 
     public function show(int $id)
     {
-        $product = Product::withoutGlobalScope('tenant')
-            ->with(['brand', 'category', 'variants.stockBalances', 'stockBalances', 'reviews' => fn($q) => $q->latest()])
-            ->findOrFail($id);
+        $meta = $this->storeMeta();
+        if (!$meta) {
+            return redirect()->route('login');
+        }
 
-        $tenant = Tenant::with('company')->findOrFail($product->tenant_id);
-        $company = $tenant->company;
+        $tenant = $meta['tenant'];
+        $company = $meta['company'];
+        $categories = $meta['categories'];
+        $branches = $meta['branches'];
 
-        $categories = Category::withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
-            ->where('is_active', true)
-            ->get();
-
-        $branches = Branch::withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
-            ->where('is_active', true)
-            ->get();
+        $allActive = $this->cachedActiveProducts($tenant->id);
+        $product = $allActive->firstWhere('id', $id)
+            ?? Product::withoutGlobalScope('tenant')
+                ->where('tenant_id', $tenant->id)
+                ->with(['brand', 'category', 'variants.stockBalances', 'stockBalances', 'reviews' => fn($q) => $q->latest()])
+                ->findOrFail($id);
 
         // Track Recently Viewed in Session
         $recent = collect(session('storefront_recent', []))
@@ -201,40 +198,24 @@ class StorefrontController extends Controller
             ->all();
         session(['storefront_recent' => $recent]);
 
-        // Frequently Bought Together (real complementary items from DB)
-        $bundleCandidates = Product::withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
-            ->where('is_active', true)
-            ->where('id', '!=', $product->id)
-            ->whereHas('category', fn($q) => $q->whereIn('slug', ['accessories', 'wearables']))
-            ->with(['brand', 'category', 'stockBalances'])
-            ->get()
-            ->filter(fn($p) => $this->catalog->liveStock($p) > 0)
+        // Frequently Bought Together (from cached active catalog)
+        $bundleCandidates = $allActive
+            ->filter(fn($p) => $p->id !== $product->id
+                && in_array($p->category->slug ?? '', ['accessories', 'wearables'], true)
+                && $this->catalog->liveStock($p) > 0)
             ->take(2)
             ->values();
 
-        // Related Products (same category or brand from DB)
-        $relatedProducts = Product::withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
-            ->where('is_active', true)
-            ->where('id', '!=', $product->id)
-            ->where(function ($q) use ($product) {
-                $q->where('category_id', $product->category_id)
-                    ->orWhere('brand_id', $product->brand_id);
-            })
-            ->with(['brand', 'category', 'stockBalances', 'reviews'])
-            ->orderByDesc('is_featured')
+        // Related Products (from cached active catalog)
+        $relatedProducts = $allActive
+            ->filter(fn($p) => $p->id !== $product->id
+                && ($p->category_id === $product->category_id || $p->brand_id === $product->brand_id))
             ->take(5)
-            ->get();
+            ->values();
 
         $recentOtherIds = collect($recent)->reject(fn($pid) => (int) $pid === $product->id)->take(5)->all();
         $recentlyViewed = $recentOtherIds
-            ? Product::withoutGlobalScope('tenant')
-                ->where('tenant_id', $tenant->id)
-                ->where('is_active', true)
-                ->whereIn('id', $recentOtherIds)
-                ->with(['brand', 'category', 'stockBalances', 'reviews'])
-                ->get()
+            ? $allActive->whereIn('id', $recentOtherIds)->sortBy(fn($p) => array_search($p->id, $recentOtherIds))->values()
             : collect();
 
         $gallery = $this->catalog->galleryFor($product);
@@ -277,18 +258,14 @@ class StorefrontController extends Controller
             return response()->json([]);
         }
 
-        $matches = Product::withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
-            ->where('is_active', true)
-            ->where(function ($query) use ($q) {
-                $query->where('name', 'like', "%{$q}%")
-                    ->orWhereHas('brand', fn($b) => $b->where('name', 'like', "%{$q}%"))
-                    ->orWhereHas('category', fn($c) => $c->where('name', 'like', "%{$q}%"));
+        $needle = mb_strtolower($q);
+        $matches = $this->cachedActiveProducts($tenant->id)
+            ->filter(function ($p) use ($needle) {
+                return str_contains(mb_strtolower((string) $p->name), $needle)
+                    || str_contains(mb_strtolower((string) ($p->brand->name ?? '')), $needle)
+                    || str_contains(mb_strtolower((string) ($p->category->name ?? '')), $needle);
             })
-            ->with(['brand', 'category'])
-            ->orderByDesc('is_featured')
             ->take(7)
-            ->get()
             ->map(fn($p) => [
                 'id' => $p->id,
                 'name' => $p->name,
@@ -297,32 +274,27 @@ class StorefrontController extends Controller
                 'price' => number_format((float) $p->selling_price, 0),
                 'url' => route('shop.show', $p->id),
                 'image' => $this->catalog->primaryImageFor($p),
-            ]);
+            ])
+            ->values();
 
         return response()->json($matches);
     }
 
     public function cart()
     {
-        $tenant = $this->resolveTenant();
-        if (!$tenant) {
+        $meta = $this->storeMeta();
+        if (!$meta) {
             return redirect()->route('login');
         }
 
-        $company = $tenant->company;
-        $categories = Category::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->where('is_active', true)->get();
+        $tenant = $meta['tenant'];
+        $company = $meta['company'];
+        $categories = $meta['categories'];
         $cartSummary = $this->catalog->hydrateCart(session('storefront_cart', []), $tenant->id);
         $wishlistIds = session('storefront_wishlist', []);
         $waPhone = $this->catalog->whatsappNumber($company);
         $catalog = $this->catalog;
-
-        $recommended = Product::withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
-            ->where('is_active', true)
-            ->with(['brand', 'category', 'stockBalances'])
-            ->orderByDesc('is_featured')
-            ->take(4)
-            ->get();
+        $recommended = $this->cachedActiveProducts($tenant->id)->take(4);
 
         return view('storefront.cart', compact('tenant', 'company', 'categories', 'cartSummary', 'wishlistIds', 'waPhone', 'catalog', 'recommended'));
     }
@@ -476,20 +448,18 @@ class StorefrontController extends Controller
 
     public function wishlist()
     {
-        $tenant = $this->resolveTenant();
-        if (!$tenant) {
+        $meta = $this->storeMeta();
+        if (!$meta) {
             return redirect()->route('login');
         }
 
-        $company = $tenant->company;
-        $categories = Category::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->where('is_active', true)->get();
-        $wishlistIds = session('storefront_wishlist', []);
-        $products = Product::withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
-            ->where('is_active', true)
-            ->whereIn('id', $wishlistIds ?: [0])
-            ->with(['brand', 'category', 'variants', 'stockBalances', 'reviews'])
-            ->get();
+        $tenant = $meta['tenant'];
+        $company = $meta['company'];
+        $categories = $meta['categories'];
+        $wishlistIds = collect(session('storefront_wishlist', []))->map(fn($id) => (int) $id)->all();
+        $products = $wishlistIds
+            ? $this->cachedActiveProducts($tenant->id)->whereIn('id', $wishlistIds)->values()
+            : collect();
 
         $cartSummary = $this->catalog->hydrateCart(session('storefront_cart', []), $tenant->id);
         $waPhone = $this->catalog->whatsappNumber($company);
@@ -518,14 +488,15 @@ class StorefrontController extends Controller
 
     public function checkout()
     {
-        $tenant = $this->resolveTenant();
-        if (!$tenant) {
+        $meta = $this->storeMeta();
+        if (!$meta) {
             return redirect()->route('login');
         }
 
-        $company = $tenant->company;
-        $categories = Category::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->where('is_active', true)->get();
-        $branches = Branch::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->where('is_active', true)->get();
+        $tenant = $meta['tenant'];
+        $company = $meta['company'];
+        $categories = $meta['categories'];
+        $branches = $meta['branches'];
         $cartSummary = $this->catalog->hydrateCart(session('storefront_cart', []), $tenant->id);
 
         if ($cartSummary['count'] === 0) {
@@ -592,13 +563,14 @@ class StorefrontController extends Controller
 
     public function orders()
     {
-        $tenant = $this->resolveTenant();
-        if (!$tenant) {
+        $meta = $this->storeMeta();
+        if (!$meta) {
             return redirect()->route('login');
         }
 
-        $company = $tenant->company;
-        $categories = Category::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->where('is_active', true)->get();
+        $tenant = $meta['tenant'];
+        $company = $meta['company'];
+        $categories = $meta['categories'];
         $cartSummary = $this->catalog->hydrateCart(session('storefront_cart', []), $tenant->id);
         $wishlistIds = session('storefront_wishlist', []);
         $orders = session('storefront_orders', []);
@@ -634,28 +606,26 @@ class StorefrontController extends Controller
 
     public function usedPhones(Request $request)
     {
-        $tenant = $this->resolveTenant();
-        if (!$tenant) {
+        $meta = $this->storeMeta();
+        if (!$meta) {
             return redirect()->route('login');
         }
 
-        $company = $tenant->company;
-        $categories = Category::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->where('is_active', true)->get();
-        $branches = Branch::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->where('is_active', true)->get();
+        $tenant = $meta['tenant'];
+        $company = $meta['company'];
+        $categories = $meta['categories'];
+        $branches = $meta['branches'];
 
-        $query = UsedDevice::withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
-            ->whereIn('status', ['in_stock', 'refurbished'])
-            ->with('branch');
-
+        $devices = $this->cachedUsedDevices($tenant->id);
         if ($request->filled('brand')) {
-            $query->where('brand', 'like', '%' . trim($request->brand) . '%');
+            $needle = mb_strtolower(trim((string) $request->brand));
+            $devices = $devices->filter(fn($d) => str_contains(mb_strtolower((string) $d->brand), $needle));
         }
         if ($request->filled('grading')) {
-            $query->where('grading', $request->grading);
+            $devices = $devices->filter(fn($d) => $d->grading === $request->grading);
         }
+        $devices = $devices->values();
 
-        $devices = $query->latest('id')->get();
         $cartSummary = $this->catalog->hydrateCart(session('storefront_cart', []), $tenant->id);
         $wishlistIds = session('storefront_wishlist', []);
         $waPhone = $this->catalog->whatsappNumber($company);
@@ -666,15 +636,16 @@ class StorefrontController extends Controller
 
     public function showSellForm()
     {
-        $tenant = $this->resolveTenant();
-        if (!$tenant) {
+        $meta = $this->storeMeta();
+        if (!$meta) {
             return redirect()->route('login');
         }
 
-        $company = $tenant->company;
-        $categories = Category::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->where('is_active', true)->get();
-        $brands = Brand::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->where('is_active', true)->get();
-        $branches = Branch::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->where('is_active', true)->get();
+        $tenant = $meta['tenant'];
+        $company = $meta['company'];
+        $categories = $meta['categories'];
+        $brands = $meta['brands'];
+        $branches = $meta['branches'];
         $cartSummary = $this->catalog->hydrateCart(session('storefront_cart', []), $tenant->id);
         $wishlistIds = session('storefront_wishlist', []);
         $waPhone = $this->catalog->whatsappNumber($company);
@@ -748,15 +719,16 @@ class StorefrontController extends Controller
 
     public function showRepairForm()
     {
-        $tenant = $this->resolveTenant();
-        if (!$tenant) {
+        $meta = $this->storeMeta();
+        if (!$meta) {
             return redirect()->route('login');
         }
 
-        $company = $tenant->company;
-        $categories = Category::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->where('is_active', true)->get();
-        $brands = Brand::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->where('is_active', true)->get();
-        $branches = Branch::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->where('is_active', true)->get();
+        $tenant = $meta['tenant'];
+        $company = $meta['company'];
+        $categories = $meta['categories'];
+        $brands = $meta['brands'];
+        $branches = $meta['branches'];
         $cartSummary = $this->catalog->hydrateCart(session('storefront_cart', []), $tenant->id);
         $wishlistIds = session('storefront_wishlist', []);
         $waPhone = $this->catalog->whatsappNumber($company);
@@ -842,13 +814,14 @@ class StorefrontController extends Controller
 
     public function trackRepair(Request $request)
     {
-        $tenant = $this->resolveTenant();
-        if (!$tenant) {
+        $meta = $this->storeMeta();
+        if (!$meta) {
             return redirect()->route('login');
         }
 
-        $company = $tenant->company;
-        $categories = Category::withoutGlobalScope('tenant')->where('tenant_id', $tenant->id)->where('is_active', true)->get();
+        $tenant = $meta['tenant'];
+        $company = $meta['company'];
+        $categories = $meta['categories'];
         $cartSummary = $this->catalog->hydrateCart(session('storefront_cart', []), $tenant->id);
         $wishlistIds = session('storefront_wishlist', []);
         $waPhone = $this->catalog->whatsappNumber($company);

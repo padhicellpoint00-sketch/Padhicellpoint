@@ -2,13 +2,31 @@
 
 namespace App\Services;
 
+use App\Models\Branch;
+use App\Models\Brand;
+use App\Models\Category;
 use App\Models\Company;
 use App\Models\Product;
+use App\Models\ProductReview;
 use App\Models\ProductVariant;
+use App\Models\StockBalance;
+use App\Models\Tenant;
 use App\Models\UsedDevice;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Facades\Cache;
 
 class StorefrontCatalogService
 {
+    public static function cacheVersion(): int
+    {
+        return (int) Cache::get('storefront:v', 1);
+    }
+
+    public static function bustCache(): void
+    {
+        $v = (int) Cache::get('storefront:v', 1);
+        Cache::forever('storefront:v', $v + 1);
+    }
     /**
      * Resolve multiple studio product image angles for a given product.
      *
@@ -235,5 +253,141 @@ class StorefrontCatalogService
             'C_fair' => 'Grade C · Good Value',
             default => 'Inspected',
         };
+    }
+
+    private function rebuild(string $modelClass, array $attrs): mixed
+    {
+        return (new $modelClass())->newFromBuilder($attrs);
+    }
+
+    /**
+     * Load tenant, company, categories, brands, and branches using scalar-only cache arrays.
+     *
+     * @return array{tenant: Tenant, company: ?Company, categories: EloquentCollection, brands: EloquentCollection, branches: EloquentCollection}|null
+     */
+    public function cachedMeta(): ?array
+    {
+        $v = self::cacheVersion();
+
+        $payload = Cache::remember("storefront:v{$v}:meta_raw", 600, function () {
+            $tenant = Tenant::with('company')->first();
+            if (!$tenant) {
+                return null;
+            }
+
+            return [
+                'tenant' => $tenant->getAttributes(),
+                'company' => $tenant->company?->getAttributes(),
+                'categories' => Category::withoutGlobalScope('tenant')
+                    ->where('tenant_id', $tenant->id)
+                    ->where('is_active', true)
+                    ->withCount(['products' => fn($q) => $q->withoutGlobalScope('tenant')->where('is_active', true)])
+                    ->get()
+                    ->map->getAttributes()
+                    ->all(),
+                'brands' => Brand::withoutGlobalScope('tenant')
+                    ->where('tenant_id', $tenant->id)
+                    ->where('is_active', true)
+                    ->get()
+                    ->map->getAttributes()
+                    ->all(),
+                'branches' => Branch::withoutGlobalScope('tenant')
+                    ->where('tenant_id', $tenant->id)
+                    ->where('is_active', true)
+                    ->get()
+                    ->map->getAttributes()
+                    ->all(),
+            ];
+        });
+
+        if (!$payload) {
+            return null;
+        }
+
+        $company = $payload['company'] ? $this->rebuild(Company::class, $payload['company']) : null;
+        $tenant = $this->rebuild(Tenant::class, $payload['tenant']);
+        $tenant->setRelation('company', $company);
+
+        return [
+            'tenant' => $tenant,
+            'company' => $company,
+            'categories' => new EloquentCollection(array_map(fn($a) => $this->rebuild(Category::class, $a), $payload['categories'])),
+            'brands' => new EloquentCollection(array_map(fn($a) => $this->rebuild(Brand::class, $a), $payload['brands'])),
+            'branches' => new EloquentCollection(array_map(fn($a) => $this->rebuild(Branch::class, $a), $payload['branches'])),
+        ];
+    }
+
+    /**
+     * Load active storefront products (with relations) using scalar-only cache arrays.
+     */
+    public function cachedActiveProducts(int $tenantId): EloquentCollection
+    {
+        $v = self::cacheVersion();
+
+        $rows = Cache::remember("storefront:v{$v}:products_raw:{$tenantId}", 600, function () use ($tenantId) {
+            return Product::withoutGlobalScope('tenant')
+                ->where('tenant_id', $tenantId)
+                ->where('is_active', true)
+                ->with(['brand', 'category', 'variants.stockBalances', 'stockBalances', 'reviews' => fn($q) => $q->latest()])
+                ->orderByDesc('is_featured')
+                ->latest('id')
+                ->get()
+                ->map(function (Product $p) {
+                    return [
+                        'attrs' => $p->getAttributes(),
+                        'brand' => $p->brand?->getAttributes(),
+                        'category' => $p->category?->getAttributes(),
+                        'variants' => $p->variants->map(fn($var) => [
+                            'attrs' => $var->getAttributes(),
+                            'stocks' => $var->stockBalances->map->getAttributes()->all(),
+                        ])->all(),
+                        'stocks' => $p->stockBalances->map->getAttributes()->all(),
+                        'reviews' => $p->reviews->map->getAttributes()->all(),
+                    ];
+                })
+                ->all();
+        });
+
+        return new EloquentCollection(array_map(function (array $row) {
+            $product = $this->rebuild(Product::class, $row['attrs']);
+            $product->setRelation('brand', $row['brand'] ? $this->rebuild(Brand::class, $row['brand']) : null);
+            $product->setRelation('category', $row['category'] ? $this->rebuild(Category::class, $row['category']) : null);
+            $product->setRelation('variants', new EloquentCollection(array_map(function (array $vr) {
+                $var = $this->rebuild(ProductVariant::class, $vr['attrs']);
+                $var->setRelation('stockBalances', new EloquentCollection(array_map(fn($s) => $this->rebuild(StockBalance::class, $s), $vr['stocks'])));
+                return $var;
+            }, $row['variants'])));
+            $product->setRelation('stockBalances', new EloquentCollection(array_map(fn($s) => $this->rebuild(StockBalance::class, $s), $row['stocks'])));
+            $product->setRelation('reviews', new EloquentCollection(array_map(fn($r) => $this->rebuild(ProductReview::class, $r), $row['reviews'])));
+            return $product;
+        }, $rows));
+    }
+
+    /**
+     * Load available certified used devices using scalar-only cache arrays.
+     */
+    public function cachedUsedDevices(int $tenantId): EloquentCollection
+    {
+        $v = self::cacheVersion();
+
+        $rows = Cache::remember("storefront:v{$v}:used_raw:{$tenantId}", 600, function () use ($tenantId) {
+            return UsedDevice::withoutGlobalScope('tenant')
+                ->where('tenant_id', $tenantId)
+                ->whereIn('status', ['in_stock', 'refurbished'])
+                ->with('branch')
+                ->latest('id')
+                ->get()
+                ->map(fn(UsedDevice $d) => [
+                    'attrs' => $d->getAttributes(),
+                    'branch' => $d->branch?->getAttributes(),
+                ])
+                ->all();
+        });
+
+        return new EloquentCollection(array_map(function (array $row) {
+            $used = $this->rebuild(UsedDevice::class, $row['attrs']);
+            $used->setRelation('branch', $row['branch'] ? $this->rebuild(Branch::class, $row['branch']) : null);
+            return $used;
+        }, $rows));
     }
 }
