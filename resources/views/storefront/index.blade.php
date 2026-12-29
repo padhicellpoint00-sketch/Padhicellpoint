@@ -126,7 +126,7 @@
                             </div>
                         </div>
 
-                        <!-- Right / Below Buttons: Liquid Glass 3D Motion Smartphone Slider inside Coloured Background -->
+                        <!-- Right / Below Buttons: Clean Normal Smartphone Slider inside Coloured Liquid Glass Stage -->
                         <div
                             class="lg:col-span-6 pt-1 lg:pt-0"
                             x-data='{
@@ -147,27 +147,6 @@
                                 },
                                 prev() {
                                     this.active = (this.active - 1 + this.slides.length) % this.slides.length;
-                                },
-                                offset(idx) {
-                                    const len = this.slides.length;
-                                    let diff = idx - this.active;
-                                    if (diff > len / 2) diff -= len;
-                                    if (diff < -len / 2) diff += len;
-                                    return diff;
-                                },
-                                cardStyle(idx) {
-                                    const d = this.offset(idx);
-                                    if (d === 0) {
-                                        return "transform: translateX(-50%) translateZ(42px) scale(1) rotateY(0deg); opacity: 1; z-index: 30;";
-                                    }
-                                    if (d === -1) {
-                                        return "transform: translateX(-114%) translateZ(-65px) scale(0.84) rotateY(18deg); opacity: 0.65; z-index: 20;";
-                                    }
-                                    if (d === 1) {
-                                        return "transform: translateX(14%) translateZ(-65px) scale(0.84) rotateY(-18deg); opacity: 0.65; z-index: 20;";
-                                    }
-                                    const dir = d < 0 ? "-145%" : "45%";
-                                    return `transform: translateX(${dir}) translateZ(-140px) scale(0.7); opacity: 0; z-index: 10; pointer-events: none;`;
                                 }
                             }'
                             x-init="start()"
@@ -181,59 +160,66 @@
                                 start();
                             "
                         >
-                            <!-- Compact Coloured Liquid Glass Stage -->
-                            <div class="rounded-2xl bg-gradient-to-br from-[#1D4ED8]/25 via-[#0F172A]/45 to-[#0EA5E9]/25 border border-white/15 backdrop-blur-md p-3 sm:p-4 shadow-2xl">
-                                <div class="flex items-center justify-between mb-2.5">
+                            <!-- Coloured Liquid Glass Frame -->
+                            <div class="liquid-glass-slide relative rounded-2xl p-3.5 sm:p-4 overflow-hidden">
+                                <div class="flex items-center justify-between mb-3 relative z-10">
                                     <div class="flex items-center gap-2">
                                         <span class="w-2 h-2 rounded-full bg-[#38BDF8] animate-pulse"></span>
-                                        <span class="font-display font-bold text-[11px] sm:text-xs uppercase tracking-wider text-blue-100">Top Smartphones 3D</span>
+                                        <span class="font-display font-bold text-[11px] sm:text-xs uppercase tracking-wider text-blue-100">Featured Smartphones</span>
                                     </div>
                                     <div class="flex items-center gap-1.5">
-                                        <button type="button" @click="prev()" aria-label="Previous phone" class="w-7 h-7 rounded-full bg-white/15 hover:bg-[#FFD814] hover:text-[#131921] border border-white/25 text-white flex items-center justify-center text-xs font-bold backdrop-blur-md transition cursor-pointer">&lsaquo;</button>
-                                        <button type="button" @click="next()" aria-label="Next phone" class="w-7 h-7 rounded-full bg-white/15 hover:bg-[#FFD814] hover:text-[#131921] border border-white/25 text-white flex items-center justify-center text-xs font-bold backdrop-blur-md transition cursor-pointer">&rsaquo;</button>
+                                        <button type="button" @click="prev()" aria-label="Previous phone" class="w-7 h-7 rounded-full bg-white/15 hover:bg-[#FFD814] hover:text-[#131921] border border-white/25 text-white flex items-center justify-center text-xs font-bold transition cursor-pointer">&lsaquo;</button>
+                                        <button type="button" @click="next()" aria-label="Next phone" class="w-7 h-7 rounded-full bg-white/15 hover:bg-[#FFD814] hover:text-[#131921] border border-white/25 text-white flex items-center justify-center text-xs font-bold transition cursor-pointer">&rsaquo;</button>
                                     </div>
                                 </div>
 
-                                <!-- 3D Coverflow Stage -->
-                                <div class="phone-slider-3d relative h-[218px] sm:h-[238px] w-full">
-                                    <template x-for="(slide, idx) in slides" :key="idx">
-                                        <a
-                                            :href="slide.url"
-                                            :style="cardStyle(idx)"
-                                            class="phone-slide-3d liquid-glass-slide absolute left-1/2 top-0 w-[68%] sm:w-[275px] rounded-2xl p-3 flex flex-col justify-between h-[210px] sm:h-[230px]"
-                                        >
-                                            <div class="flex items-center justify-between gap-2 relative z-10">
-                                                <span class="text-[10px] font-bold uppercase tracking-wider text-[#93C5FD] truncate" x-text="slide.brand"></span>
-                                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFD814] text-[#131921] shrink-0" x-text="slide.badge"></span>
-                                            </div>
-
-                                            <div class="flex-1 flex items-center justify-center my-1.5 rounded-xl bg-white/95 p-2 shadow-inner overflow-hidden relative z-10">
-                                                <img
-                                                    :src="slide.image"
-                                                    :alt="slide.title"
-                                                    :class="offset(idx) === 0 ? 'phone-float-3d' : ''"
-                                                    class="max-h-24 sm:max-h-28 w-auto object-contain drop-shadow-md"
-                                                >
-                                            </div>
-
-                                            <div class="flex items-center justify-between gap-2 pt-1 relative z-10">
-                                                <div class="min-w-0">
-                                                    <div class="text-xs sm:text-sm font-bold text-white truncate" x-text="slide.title"></div>
-                                                    <div class="text-xs font-extrabold text-[#FFD814]" x-text="slide.price"></div>
+                                <!-- Clean Horizontal Track (Zero Overlapping Cards) -->
+                                <div class="overflow-hidden rounded-xl relative z-10">
+                                    <div
+                                        class="flex transition-transform duration-500 ease-out"
+                                        :style="`transform: translateX(-${active * 100}%)`"
+                                    >
+                                        <template x-for="(slide, idx) in slides" :key="idx">
+                                            <a
+                                                :href="slide.url"
+                                                class="w-full shrink-0 bg-white/10 hover:bg-white/15 border border-white/20 rounded-xl p-3 sm:p-4 flex items-center gap-3.5 sm:gap-5 transition"
+                                            >
+                                                <div class="w-28 h-32 sm:w-36 sm:h-40 rounded-xl bg-white p-2 flex items-center justify-center shrink-0 shadow-sm">
+                                                    <img
+                                                        :src="slide.image"
+                                                        :alt="slide.title"
+                                                        class="max-h-full w-auto object-contain"
+                                                    >
                                                 </div>
-                                                <span class="px-2.5 py-1 rounded-full bg-white/20 border border-white/30 text-white text-[10px] font-bold shrink-0">View &rarr;</span>
-                                            </div>
-                                        </a>
-                                    </template>
+
+                                                <div class="min-w-0 flex-1 space-y-1.5 sm:space-y-2 text-left">
+                                                    <div class="flex flex-wrap items-center gap-1.5">
+                                                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#93C5FD]" x-text="slide.brand"></span>
+                                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFD814] text-[#131921]" x-text="slide.badge"></span>
+                                                    </div>
+
+                                                    <h3 class="font-display font-bold text-sm sm:text-lg text-white leading-snug line-clamp-2" x-text="slide.title"></h3>
+
+                                                    <div class="text-sm sm:text-base font-extrabold text-[#FFD814]" x-text="slide.price"></div>
+
+                                                    <div class="pt-0.5">
+                                                        <span class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#FFD814] text-[#131921] text-[11px] sm:text-xs font-bold shadow-xs">
+                                                            View Details &rarr;
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </template>
+                                    </div>
                                 </div>
 
                                 <!-- Dots -->
-                                <div class="flex items-center justify-center gap-1.5 pt-2">
+                                <div class="flex items-center justify-center gap-1.5 pt-3 relative z-10">
                                     <template x-for="(slide, idx) in slides" :key="'dot-' + idx">
                                         <button
                                             type="button"
                                             @click="active = idx"
-                                            :class="active === idx ? 'w-5 bg-[#FFD814]' : 'w-1.5 bg-white/35'"
+                                            :class="active === idx ? 'w-6 bg-[#FFD814]' : 'w-1.5 bg-white/40'"
                                             class="h-1.5 rounded-full transition-all cursor-pointer"
                                             :aria-label="'Slide ' + (idx + 1)"
                                         ></button>
