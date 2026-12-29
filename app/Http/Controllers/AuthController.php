@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Branch;
 use App\Models\Tenant;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -12,7 +11,7 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        if (Auth::check()) {
+        if (Auth::check() && Auth::user()->role === 'super_admin') {
             return redirect()->route('dashboard');
         }
         return view('auth.login');
@@ -26,26 +25,38 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
             $user = Auth::user();
 
-            if ($user->tenant_id) {
-                session(['active_tenant_id' => $user->tenant_id]);
+            if ($user->role !== 'super_admin' || !$user->is_active) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'email' => 'Access denied. Only Super Admin login is permitted.',
+                ])->onlyInput('email');
+            }
+
+            $request->session()->regenerate();
+
+            $tenantId = $user->tenant_id
+                ?: Tenant::where('status', 'active')->value('id')
+                ?: Tenant::value('id');
+
+            if ($tenantId) {
+                session(['active_tenant_id' => $tenantId]);
+
                 if ($user->branch_id) {
                     session(['active_branch_id' => $user->branch_id]);
                 } else {
                     $mainBranch = Branch::withoutGlobalScope('tenant')
-                        ->where('tenant_id', $user->tenant_id)
-                        ->where('is_main', true)
+                        ->where('tenant_id', $tenantId)
+                        ->orderByDesc('is_main')
                         ->first();
                     if ($mainBranch) {
                         session(['active_branch_id' => $mainBranch->id]);
                     }
                 }
-            }
-
-            if ($user->role === 'super_admin' && !$user->tenant_id) {
-                return redirect()->route('superadmin.dashboard');
             }
 
             return redirect()->intended(route('dashboard'));

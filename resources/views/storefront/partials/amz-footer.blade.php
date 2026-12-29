@@ -43,7 +43,7 @@
             </div>
 
             <div class="space-y-2.5">
-                <h4 class="font-bold text-white text-xs">Connect &amp; Admin</h4>
+                <h4 class="font-bold text-white text-xs">Connect &amp; Support</h4>
                 <p class="text-[11px] text-gray-300">
                     UPI, Cards, Net Banking, COD &amp; No-Cost EMI accepted.
                 </p>
@@ -52,11 +52,6 @@
                         Chat on WhatsApp
                     </a>
                 @endif
-                <div>
-                    <a href="{{ route('login') }}" class="inline-block px-3 py-1.5 rounded-md bg-[#FFD814] hover:bg-[#F7CA00] text-[#131921] font-bold text-[11px]">
-                        Staff / Admin Portal
-                    </a>
-                </div>
             </div>
         </div>
 

@@ -51,7 +51,7 @@ class RepairJobTest extends TestCase
             'name' => 'Rahul Verma',
             'email' => 'rahul@quickfix.com',
             'password' => bcrypt('password'),
-            'role' => 'repair_technician',
+            'role' => 'super_admin',
             'is_active' => true,
         ]);
 

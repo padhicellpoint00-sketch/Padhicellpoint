@@ -34,7 +34,7 @@
 
             <div class="flex items-center space-x-2 sm:space-x-3">
                 <!-- Branch Selector -->
-                @if(auth()->check() && auth()->user()->tenant_id)
+                @if(auth()->check() && (auth()->user()->tenant_id || session('active_tenant_id')))
                     @php
                         $userBranches = \App\Models\Branch::where('is_active', true)->get();
                         $activeBranchId = session('active_branch_id', auth()->user()->branch_id);

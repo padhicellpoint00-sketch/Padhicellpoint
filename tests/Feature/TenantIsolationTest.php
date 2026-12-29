@@ -36,19 +36,19 @@ class TenantIsolationTest extends TestCase
 
         $this->userA = User::create([
             'tenant_id' => $this->tenantA->id,
-            'name' => 'Alpha Owner',
+            'name' => 'Alpha Admin',
             'email' => 'owner@alpha.com',
             'password' => bcrypt('password'),
-            'role' => 'store_owner',
+            'role' => 'super_admin',
             'is_active' => true,
         ]);
 
         $this->userB = User::create([
             'tenant_id' => $this->tenantB->id,
-            'name' => 'Beta Owner',
+            'name' => 'Beta Admin',
             'email' => 'owner@beta.com',
             'password' => bcrypt('password'),
-            'role' => 'store_owner',
+            'role' => 'super_admin',
             'is_active' => true,
         ]);
 

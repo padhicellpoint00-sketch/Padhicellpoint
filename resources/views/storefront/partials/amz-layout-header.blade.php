@@ -100,8 +100,6 @@
                             @endif
                         </a>
                         <a href="{{ route('warranty.index') }}" target="_blank" class="block px-4 py-2 hover:bg-gray-100 font-semibold">IMEI Warranty Check</a>
-                        <div class="my-1.5 border-t border-gray-100"></div>
-                        <a href="{{ route('login') }}" class="block px-4 py-2 hover:bg-gray-100 text-[#007185] font-bold">Staff / Admin Portal &rarr;</a>
                     </div>
                 </div>
 
@@ -200,9 +198,6 @@
                 <a href="{{ route('shop.index', ['deals' => 1]) }}" class="px-2.5 py-1.5 rounded hover:bg-white/10 font-medium whitespace-nowrap shrink-0 {{ request('deals') ? 'text-[#FFD814] font-semibold' : '' }}">
                     Today's Deals
                 </a>
-                <a href="{{ route('login') }}" class="ml-auto px-2.5 py-1.5 rounded hover:bg-white/10 text-gray-200 font-semibold whitespace-nowrap shrink-0 hidden sm:inline-block">
-                    Staff Portal
-                </a>
             </div>
         </nav>
     </header>
@@ -252,12 +247,6 @@
                         <li><a href="{{ route('shop.orders') }}" class="block py-2 px-2.5 rounded-lg hover:bg-gray-100 font-medium">Your Orders</a></li>
                         <li><a href="{{ route('warranty.index') }}" target="_blank" class="block py-2 px-2.5 rounded-lg hover:bg-gray-100 font-medium">IMEI Warranty Verification</a></li>
                     </ul>
-                </div>
-
-                <div class="border-t border-gray-200 pt-4">
-                    <a href="{{ route('login') }}" class="block w-full text-center py-2.5 px-4 rounded-lg bg-[#131921] text-white font-semibold text-xs">
-                        Staff / Admin Portal Sign In
-                    </a>
                 </div>
             </div>
         </aside>
@@ -326,7 +315,6 @@
             <a href="{{ route('shop.orders') }}" class="block py-2.5 px-3 rounded-lg hover:bg-gray-50">Your Orders</a>
             <a href="{{ route('shop.wishlist') }}" class="block py-2.5 px-3 rounded-lg hover:bg-gray-50">Wish List ({{ $wishCount }})</a>
             <a href="{{ route('warranty.index') }}" target="_blank" class="block py-2.5 px-3 rounded-lg hover:bg-gray-50">IMEI Warranty Check</a>
-            <a href="{{ route('login') }}" class="block py-2.5 px-3 rounded-lg bg-[#131921] text-white text-center mt-2">Staff / Admin Portal Sign In</a>
         </div>
     </div>
 </div>

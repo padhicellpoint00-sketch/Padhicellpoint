@@ -190,7 +190,9 @@ class StorefrontTest extends TestCase
             ->assertOk()
             ->assertSee('Shop Mobiles')
             ->assertSee('Sell Old Phone')
-            ->assertSee('Book Mobile Repair Online');
+            ->assertSee('Book Mobile Repair Online')
+            ->assertDontSee('Staff Portal')
+            ->assertDontSee('Staff / Admin Portal');
 
         $this->get('/shop/used-phones')
             ->assertOk()

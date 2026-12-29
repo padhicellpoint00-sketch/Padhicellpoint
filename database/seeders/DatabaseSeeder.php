@@ -157,7 +157,7 @@ class DatabaseSeeder extends Seeder
             'is_active' => true,
         ]);
 
-        // Users
+        // Users (staff accounts disabled; Super Admin controls entire website & ERP)
         $owner = User::create([
             'tenant_id' => $tenant->id,
             'branch_id' => $branch1->id,
@@ -165,7 +165,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'owner@webotapp.com',
             'phone' => '+91 98200 55501',
             'role' => 'business_owner',
-            'is_active' => true,
+            'is_active' => false,
             'password' => Hash::make('password123'),
         ]);
 
@@ -176,7 +176,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'manager@webotapp.com',
             'phone' => '+91 98200 55502',
             'role' => 'store_manager',
-            'is_active' => true,
+            'is_active' => false,
             'password' => Hash::make('password123'),
         ]);
 
@@ -187,7 +187,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'sales@webotapp.com',
             'phone' => '+91 98200 55503',
             'role' => 'sales_executive',
-            'is_active' => true,
+            'is_active' => false,
             'password' => Hash::make('password123'),
         ]);
 
@@ -198,7 +198,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'tech@webotapp.com',
             'phone' => '+91 98200 55504',
             'role' => 'repair_technician',
-            'is_active' => true,
+            'is_active' => false,
             'password' => Hash::make('password123'),
         ]);
 

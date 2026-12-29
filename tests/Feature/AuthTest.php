@@ -13,7 +13,8 @@ class AuthTest extends TestCase
     use RefreshDatabase;
 
     protected Tenant $tenant;
-    protected User $user;
+    protected User $superAdmin;
+    protected User $staff;
 
     protected function setUp(): void
     {
@@ -25,12 +26,21 @@ class AuthTest extends TestCase
             'status' => 'active',
         ]);
 
-        $this->user = User::create([
-            'tenant_id' => $this->tenant->id,
-            'name' => 'Store Owner',
-            'email' => 'owner@testshop.com',
+        $this->superAdmin = User::create([
+            'tenant_id' => null,
+            'name' => 'Super Admin',
+            'email' => 'superadmin@testshop.com',
             'password' => Hash::make('secret123'),
-            'role' => 'store_owner',
+            'role' => 'super_admin',
+            'is_active' => true,
+        ]);
+
+        $this->staff = User::create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Staff Manager',
+            'email' => 'staff@testshop.com',
+            'password' => Hash::make('secret123'),
+            'role' => 'store_manager',
             'is_active' => true,
         ]);
     }
@@ -41,21 +51,32 @@ class AuthTest extends TestCase
         $response->assertRedirect('/login');
     }
 
-    public function test_user_can_login_with_valid_credentials(): void
+    public function test_super_admin_can_login_with_valid_credentials(): void
     {
         $response = $this->post('/login', [
-            'email' => 'owner@testshop.com',
+            'email' => 'superadmin@testshop.com',
             'password' => 'secret123',
         ]);
 
         $response->assertRedirect(route('dashboard'));
-        $this->assertAuthenticatedAs($this->user);
+        $this->assertAuthenticatedAs($this->superAdmin);
+    }
+
+    public function test_staff_user_cannot_login(): void
+    {
+        $response = $this->post('/login', [
+            'email' => 'staff@testshop.com',
+            'password' => 'secret123',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest();
     }
 
     public function test_user_cannot_login_with_invalid_password(): void
     {
         $response = $this->post('/login', [
-            'email' => 'owner@testshop.com',
+            'email' => 'superadmin@testshop.com',
             'password' => 'wrong-password',
         ]);
 
@@ -63,9 +84,9 @@ class AuthTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_authenticated_user_can_logout(): void
+    public function test_authenticated_super_admin_can_logout(): void
     {
-        $this->actingAs($this->user);
+        $this->actingAs($this->superAdmin);
         $response = $this->post('/logout');
 
         $response->assertRedirect('/login');
