@@ -58,11 +58,11 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
 # Copy application source
 COPY . .
 
-# Optimize studio product images for fast mobile delivery (max 720px, preserving PNG transparency)
-RUN php docker/optimize-images.php
-
-# Finish Composer autoloader and build Vite production CSS/JS
+# Finish Composer autoloader, discover packages, pre-cache Blade views & routes, and build Vite production CSS/JS
 RUN composer dump-autoload --optimize --no-dev --no-interaction \
+    && php artisan package:discover --ansi --no-interaction \
+    && php artisan view:cache \
+    && php artisan route:cache \
     && npm ci --ignore-scripts \
     && npm run build \
     && rm -rf node_modules

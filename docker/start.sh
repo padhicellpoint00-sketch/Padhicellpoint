@@ -92,45 +92,38 @@ APP_KEY="$(php -r '
 ')"
 export APP_KEY
 
-# Discover packages and clear old caches before running migrations and checking DB
-php artisan package:discover --ansi
-php artisan config:clear || true
-php artisan route:clear || true
-php artisan view:clear || true
-
-# Wait for managed database readiness (handles Postgres cold-provision race) and migrate
-for attempt in $(seq 1 15); do
-    if php artisan migrate --force; then
-        break
-    fi
-    if [ "${attempt}" -eq 15 ]; then
-        echo "Database migration failed after 15 attempts." >&2
-        exit 1
-    fi
-    echo "Waiting for database connection (attempt ${attempt}/15)..."
-    sleep 2
-done
-
-# Auto-seed initial products, brands, branches, repairs, and admin users on empty DB
-TENANT_COUNT=$(php -r '
-    require "vendor/autoload.php";
-    $app = require "bootstrap/app.php";
-    $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-    echo App\Models\Tenant::withoutGlobalScope("tenant")->count();
-')
-
-if [ "${TENANT_COUNT:-0}" = "0" ]; then
-    php artisan db:seed --force
-fi
-
-# Cache config, routes, and views for fast production responses
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
+# Cache runtime environment config quickly (~150ms) so boot never waits on route/view compilation
+php artisan config:clear >/dev/null 2>&1 || true
+php artisan config:cache >/dev/null 2>&1 || true
 
 chown -R www-data:www-data storage bootstrap/cache database
 
-# Warm storefront & login file caches right after Apache binds so the first visitor sees instant load
-(sleep 1 && curl -s "http://127.0.0.1:${PORT_VALUE}/shop" >/dev/null 2>&1 && curl -s "http://127.0.0.1:${PORT_VALUE}/login" >/dev/null 2>&1 || true) &
+# Run migrations, auto-seed (only if empty), and cache warm-up in background
+# so Apache binds to $PORT in <1s and never fails Render healthcheck with 502 Bad Gateway
+(
+    for attempt in $(seq 1 10); do
+        if php artisan migrate --force >/dev/null 2>&1; then
+            TENANT_COUNT="$(php -r '
+                try {
+                    require "vendor/autoload.php";
+                    $app = require "bootstrap/app.php";
+                    $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+                    echo App\Models\Tenant::withoutGlobalScope("tenant")->count();
+                } catch (Throwable $e) {
+                    echo "skip";
+                }
+            ' 2>/dev/null || echo "skip")"
+            if [ "${TENANT_COUNT}" = "0" ]; then
+                php artisan db:seed --force >/dev/null 2>&1 || true
+            fi
+            break
+        fi
+        sleep 2
+    done
+
+    sleep 1
+    curl -s "http://127.0.0.1:${PORT_VALUE}/shop" >/dev/null 2>&1 || true
+    curl -s "http://127.0.0.1:${PORT_VALUE}/login" >/dev/null 2>&1 || true
+) &
 
 exec apache2-foreground
