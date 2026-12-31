@@ -18,9 +18,11 @@ class TrackTrafficMiddleware
 
     public function handle(Request $request, Closure $next): Response
     {
-        /** @var Response $response */
-        $response = $next($request);
+        return $next($request);
+    }
 
+    public function terminate(Request $request, Response $response): void
+    {
         if (
             $request->isMethod('GET') &&
             $response->getStatusCode() === 200 &&
@@ -32,13 +34,12 @@ class TrackTrafficMiddleware
                 $request->is('privacy-policy') ||
                 $request->is('terms')
             ) &&
-            !$request->is('shop/search-suggestions')
+            !$request->is('shop/search-suggestions') &&
+            !$request->is('shop/product-image/*')
         ) {
             $meta = $this->catalog->cachedMeta();
             $tenantId = $meta['tenant']->id ?? 1;
             $this->analytics->track($tenantId, 'page_view', $request);
         }
-
-        return $response;
     }
 }

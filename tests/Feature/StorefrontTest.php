@@ -276,6 +276,10 @@ class StorefrontTest extends TestCase
 
         $this->get('/shop/' . $uploaded->id)
             ->assertOk()
-            ->assertSee($uploaded->image_path, false);
+            ->assertSee(route('shop.image', $uploaded->id), false);
+
+        $this->get(route('shop.image', $uploaded->id))
+            ->assertOk()
+            ->assertHeader('Cache-Control', 'immutable, max-age=2592000, public');
     }
 }

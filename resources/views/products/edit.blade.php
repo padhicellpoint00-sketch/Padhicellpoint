@@ -95,7 +95,12 @@
                         <img :src="imagePreview" alt="New preview" class="w-16 h-16 object-contain rounded border border-indigo-300 bg-white p-1">
                     </template>
                     @if($product->image_path)
-                        <img x-show="!imagePreview" src="{{ (str_starts_with($product->image_path, 'http') || str_starts_with($product->image_path, 'data:image/')) ? $product->image_path : asset('storage/' . ltrim($product->image_path, '/')) }}" alt="{{ $product->name }}" class="w-16 h-16 object-contain rounded border border-slate-200 bg-white p-1">
+                        @php
+                            $editPreviewUrl = str_starts_with($product->image_path, 'data:image/')
+                                ? route('shop.image', ['id' => $product->id, 'v' => substr(md5($product->image_path), 0, 10)])
+                                : (str_starts_with($product->image_path, 'http') ? $product->image_path : asset('storage/' . ltrim($product->image_path, '/')));
+                        @endphp
+                        <img x-show="!imagePreview" src="{{ $editPreviewUrl }}" alt="{{ $product->name }}" class="w-16 h-16 object-contain rounded border border-slate-200 bg-white p-1">
                     @endif
                     <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
                         <input type="checkbox" name="is_featured" value="1" {{ old('is_featured', $product->is_featured) ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600">

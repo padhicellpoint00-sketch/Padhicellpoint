@@ -83,9 +83,20 @@ class StorefrontCatalogService
     public function galleryFor(Product $product): array
     {
         if (!empty($product->image_path)) {
-            $customUrl = (str_starts_with($product->image_path, 'http') || str_starts_with($product->image_path, 'data:image/'))
-                ? $product->image_path
-                : asset('storage/' . ltrim($product->image_path, '/'));
+            $imgPath = (string) $product->image_path;
+            if (str_starts_with($imgPath, 'data:image/') || str_starts_with($imgPath, '__db_img:')) {
+                $vTag = str_starts_with($imgPath, '__db_img:')
+                    ? substr($imgPath, 9)
+                    : substr(md5($imgPath), 0, 10);
+
+                return [
+                    ['url' => route('shop.image', ['id' => $product->id, 'v' => $vTag]), 'label' => $product->name],
+                ];
+            }
+
+            $customUrl = str_starts_with($imgPath, 'http')
+                ? $imgPath
+                : asset('storage/' . ltrim($imgPath, '/'));
 
             return [
                 ['url' => $customUrl, 'label' => $product->name],
@@ -389,8 +400,13 @@ class StorefrontCatalogService
                 ->latest('id')
                 ->get()
                 ->map(function (Product $p) {
+                    $attrs = $p->getAttributes();
+                    if (!empty($attrs['image_path']) && str_starts_with((string) $attrs['image_path'], 'data:image/')) {
+                        $attrs['image_path'] = '__db_img:' . substr(md5((string) $attrs['image_path']), 0, 10);
+                    }
+
                     return [
-                        'attrs' => $p->getAttributes(),
+                        'attrs' => $attrs,
                         'brand' => $p->brand?->getAttributes(),
                         'category' => $p->category?->getAttributes(),
                         'variants' => $p->variants->map(fn($var) => [

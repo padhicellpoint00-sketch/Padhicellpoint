@@ -20,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 class StorefrontController extends Controller
 {
@@ -1028,5 +1029,47 @@ class StorefrontController extends Controller
                 'customer_type' => 'retail',
             ]
         );
+    }
+
+    /**
+     * Serve database-persisted product photos with immutable 30-day browser & CDN caching
+     * so storefront HTML stays lightweight instead of embedding megabytes of inline base64.
+     */
+    public function productImage(int $id, Request $request)
+    {
+        $v = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $request->query('v', '0'));
+        $etag = '"' . md5("{$id}:{$v}") . '"';
+
+        if ($request->headers->get('If-None-Match') === $etag) {
+            return response('', 304, [
+                'Cache-Control' => 'public, max-age=2592000, immutable',
+                'ETag' => $etag,
+            ]);
+        }
+
+        $cached = Cache::remember("storefront:img:{$id}:{$v}", 86400, function () use ($id) {
+            $raw = Product::withoutGlobalScope('tenant')->where('id', $id)->value('image_path');
+            if (!$raw || !str_starts_with((string) $raw, 'data:image/')) {
+                return null;
+            }
+            if (preg_match('/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/s', (string) $raw, $m)) {
+                $bin = base64_decode($m[2], true);
+                if ($bin !== false) {
+                    return ['mime' => $m[1], 'body' => $bin];
+                }
+            }
+            return null;
+        });
+
+        if (!$cached) {
+            return redirect(asset('images/hero-flagship-3d.webp'));
+        }
+
+        return response($cached['body'], 200, [
+            'Content-Type' => $cached['mime'],
+            'Cache-Control' => 'public, max-age=2592000, immutable',
+            'ETag' => $etag,
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 }

@@ -79,7 +79,12 @@
                             <td>
                                 <div class="flex items-center gap-2.5">
                                     @if($p->image_path)
-                                        <img src="{{ (str_starts_with($p->image_path, 'http') || str_starts_with($p->image_path, 'data:image/')) ? $p->image_path : asset('storage/' . ltrim($p->image_path, '/')) }}" alt="{{ $p->name }}" class="w-9 h-9 object-contain rounded border border-slate-200 bg-white p-0.5 shrink-0">
+                                        @php
+                                            $adminThumbUrl = str_starts_with($p->image_path, 'data:image/')
+                                                ? route('shop.image', ['id' => $p->id, 'v' => substr(md5($p->image_path), 0, 10)])
+                                                : (str_starts_with($p->image_path, 'http') ? $p->image_path : asset('storage/' . ltrim($p->image_path, '/')));
+                                        @endphp
+                                        <img src="{{ $adminThumbUrl }}" alt="{{ $p->name }}" class="w-9 h-9 object-contain rounded border border-slate-200 bg-white p-0.5 shrink-0" loading="lazy">
                                     @endif
                                     <div>
                                         <div class="font-bold text-slate-900">{{ $p->name }}</div>

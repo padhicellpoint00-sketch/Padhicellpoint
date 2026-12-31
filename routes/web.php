@@ -38,6 +38,19 @@ Route::get('/', function () {
 });
 
 Route::get('/shop', [StorefrontController::class, 'index'])->name('shop.index');
+Route::get('/shop/product-image/{id}', [StorefrontController::class, 'productImage'])
+    ->whereNumber('id')
+    ->withoutMiddleware([
+        \Illuminate\Cookie\Middleware\EncryptCookies::class,
+        \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+        \Illuminate\Session\Middleware\StartSession::class,
+        \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+        \App\Http\Middleware\TenantMiddleware::class,
+        \App\Http\Middleware\TrackTrafficMiddleware::class,
+    ])
+    ->name('shop.image');
 Route::get('/shop/search-suggestions', [StorefrontController::class, 'searchSuggestions'])->name('shop.suggestions');
 Route::get('/shop/cart', [StorefrontController::class, 'cart'])->name('shop.cart');
 Route::post('/shop/cart/add', [StorefrontController::class, 'addToCart'])->name('shop.cart.add');

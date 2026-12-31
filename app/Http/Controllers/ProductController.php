@@ -296,31 +296,23 @@ class ProductController extends Controller
 
         $w = imagesx($src);
         $h = imagesy($src);
-        $maxW = 900;
+        $maxW = 640;
         $nw = ($w > $maxW) ? $maxW : $w;
         $nh = max(1, (int) round($h * ($nw / max(1, $w))));
 
         $dst = imagecreatetruecolor($nw, $nh);
-        $isPng = $ext === 'png';
-        if ($isPng) {
-            imagealphablending($dst, false);
-            imagesavealpha($dst, true);
-            $transparent = imagecolorallocatealpha($dst, 0, 0, 0, 127);
-            imagefilledrectangle($dst, 0, 0, $nw, $nh, $transparent);
-        } else {
-            $white = imagecolorallocate($dst, 255, 255, 255);
-            imagefilledrectangle($dst, 0, 0, $nw, $nh, $white);
-        }
-
+        $white = imagecolorallocate($dst, 255, 255, 255);
+        imagefilledrectangle($dst, 0, 0, $nw, $nh, $white);
         imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
 
         ob_start();
-        if ($isPng) {
+        if (function_exists('imagejpeg')) {
+            imageinterlace($dst, true);
+            imagejpeg($dst, null, 78);
+            $mime = 'image/jpeg';
+        } else {
             imagepng($dst, null, 7);
             $mime = 'image/png';
-        } else {
-            imagejpeg($dst, null, 82);
-            $mime = 'image/jpeg';
         }
         $encoded = ob_get_clean();
 
